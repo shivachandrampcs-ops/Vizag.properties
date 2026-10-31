@@ -31,6 +31,8 @@ import {
   formatPrice,
   formatPriceFull,
   formatArea,
+  areaUnitLabel,
+  areaUnitSingular,
   propertyTypeLabel,
   statusLabel,
   furnishingLabel,
@@ -62,7 +64,7 @@ export async function generateMetadata({
     };
   }
   const title = `${property.title} | ${property.location}, Vizag`;
-  const description = `${propertyTypeLabel(property.propertyType)} for sale in ${property.location}, Visakhapatnam. ${formatPrice(property.price)}. ${property.area} sqft. ${property.bedrooms ?? 0} BHK. ${property.description.slice(0, 120)}`;
+  const description = `${propertyTypeLabel(property.propertyType)} for sale in ${property.location}, Visakhapatnam. ${formatPrice(property.price)}. ${property.area} ${areaUnitLabel(property.areaUnit)}. ${property.bedrooms ?? 0} BHK. ${property.description.slice(0, 120)}`;
 
   return {
     title,
@@ -155,8 +157,8 @@ export default async function PropertyDetailsPage({
     floorSize: {
       "@type": "QuantitativeValue",
       value: property.area,
-      unitCode: "FTK",
-      unitText: "sqft",
+      unitCode: property.areaUnit === "sqyd" ? "YDK" : "FTK",
+      unitText: areaUnitLabel(property.areaUnit),
     },
     offers: {
       "@type": "Offer",
@@ -262,7 +264,8 @@ export default async function PropertyDetailsPage({
               </div>
               {property.pricePerSqft && (
                 <div className="text-sm text-slate-500 mt-1">
-                  ₹ {property.pricePerSqft.toLocaleString("en-IN")} per sqft
+                  ₹ {property.pricePerSqft.toLocaleString("en-IN")} per{" "}
+                  {areaUnitSingular(property.areaUnit)}
                 </div>
               )}
               <div className="mt-3 flex lg:justify-end gap-2">
@@ -331,7 +334,9 @@ export default async function PropertyDetailsPage({
                     <div className="mt-2 text-2xl font-bold text-slate-900">
                       {property.area.toLocaleString("en-IN")}
                     </div>
-                    <div className="text-xs text-slate-500">Sqft Area</div>
+                    <div className="text-xs text-slate-500">
+                      {property.areaUnit === "sqyd" ? "Sq Yards Area" : "Sqft Area"}
+                    </div>
                   </div>
                   {property.balconies !== null && property.balconies > 0 && (
                     <div className="text-center p-4 rounded-xl bg-slate-50">
@@ -379,13 +384,13 @@ export default async function PropertyDetailsPage({
                   />
                   {property.pricePerSqft && (
                     <DetailRow
-                      label="Price per sqft"
+                      label={`Price per ${areaUnitSingular(property.areaUnit)}`}
                       value={`₹ ${property.pricePerSqft.toLocaleString("en-IN")}`}
                     />
                   )}
                   <DetailRow
-                    label="Carpet Area"
-                    value={formatArea(property.area)}
+                    label={property.areaUnit === "sqyd" ? "Plot Area" : "Carpet Area"}
+                    value={formatArea(property.area, property.areaUnit)}
                   />
                   {property.floor && (
                     <DetailRow

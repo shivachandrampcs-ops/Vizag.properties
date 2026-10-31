@@ -25,8 +25,25 @@ export function formatPriceFull(price: number): string {
   return `₹ ${price.toLocaleString("en-IN")}`;
 }
 
-export function formatArea(area: number): string {
-  return `${area.toLocaleString("en-IN")} sqft`;
+export type AreaUnit = "sqft" | "sqyd";
+
+/** Plots are measured in square yards; every other type in square feet. */
+export function areaUnitForType(propertyType: string): AreaUnit {
+  return propertyType === "plot" ? "sqyd" : "sqft";
+}
+
+/** Short unit label. "sqft" is kept exactly as before (SEO-visible text). */
+export function areaUnitLabel(unit: AreaUnit | null | undefined): string {
+  return unit === "sqyd" ? "sq yards" : "sqft";
+}
+
+/** Singular form for prices: "per sqft" / "per sq yard". */
+export function areaUnitSingular(unit: AreaUnit | null | undefined): string {
+  return unit === "sqyd" ? "sq yard" : "sqft";
+}
+
+export function formatArea(area: number, unit: AreaUnit | null = "sqft"): string {
+  return `${area.toLocaleString("en-IN")} ${areaUnitLabel(unit)}`;
 }
 
 export function titleCase(str: string): string {

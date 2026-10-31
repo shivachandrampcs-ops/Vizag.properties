@@ -56,6 +56,7 @@ export type PropertyWithRelations = {
   price: number;
   pricePerSqft: number | null;
   area: number;
+  areaUnit: "sqft" | "sqyd";
   bedrooms: number | null;
   bathrooms: number | null;
   balconies: number | null;

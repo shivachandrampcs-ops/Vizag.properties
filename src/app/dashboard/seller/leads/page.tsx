@@ -85,13 +85,15 @@ export default async function SellerLeadsPage() {
                         <Phone className="h-3.5 w-3.5" />
                         {lead.phone}
                       </a>
-                      <a
-                        href={`mailto:${lead.email}`}
-                        className="flex items-center gap-1 hover:text-brand-600"
-                      >
-                        <Mail className="h-3.5 w-3.5" />
-                        {lead.email}
-                      </a>
+                      {lead.email && (
+                        <a
+                          href={`mailto:${lead.email}`}
+                          className="flex items-center gap-1 hover:text-brand-600"
+                        >
+                          <Mail className="h-3.5 w-3.5" />
+                          {lead.email}
+                        </a>
+                      )}
                       <a
                         href={`https://wa.me/${lead.phone.replace(/\D/g, "")}`}
                         target="_blank"

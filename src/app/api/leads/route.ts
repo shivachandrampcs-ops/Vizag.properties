@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
       .values({
         name: data.name,
         phone: data.phone,
-        email: data.email,
+        email: data.email || "",
         budget: data.budget || null,
         preferredLocation: data.preferredLocation || null,
         propertyId: data.propertyId || null,

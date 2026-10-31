@@ -94,7 +94,7 @@ export default async function PropertiesPage({
         floorSize: {
           "@type": "QuantitativeValue",
           value: p.area,
-          unitCode: "FTK",
+          unitCode: p.areaUnit === "sqyd" ? "YDK" : "FTK",
         },
         offers: {
           "@type": "Offer",

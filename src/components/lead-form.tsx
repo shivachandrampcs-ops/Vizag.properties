@@ -197,7 +197,7 @@ export function LeadForm({
                 htmlFor="email"
                 className="block text-sm font-medium text-slate-700 mb-1.5"
               >
-                Email <span className="text-red-500">*</span>
+                Email <span className="text-slate-400 font-normal">(optional)</span>
               </label>
               <input
                 id="email"

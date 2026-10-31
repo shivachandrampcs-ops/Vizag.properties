@@ -89,6 +89,15 @@ export const contactPreferenceEnum = pgEnum("contact_preference", [
   "both",
 ]);
 
+/**
+ * Unit of `properties.area` (and `price_per_sqft`, which is the price per
+ * area unit). Plots are measured in square yards, everything else in square
+ * feet. Every listing created before this column existed was entered under a
+ * "sqft" label, so the default — and the value for all old rows — is `sqft`.
+ * Old values are never converted.
+ */
+export const areaUnitEnum = pgEnum("area_unit", ["sqft", "sqyd"]);
+
 // ────────────────────────────────────────────────────────────
 // BUILDERS  (unified seller account: builder | owner | agent)
 // ────────────────────────────────────────────────────────────
@@ -172,8 +181,11 @@ export const properties = pgTable(
     status: propertyStatusEnum("status").default("ready_to_move").notNull(),
     furnishing: furnishingEnum("furnishing").default("unfurnished"),
     price: integer("price").notNull(), // in INR
+    /** Price per area unit (per sqft, or per sq yard for `sqyd` listings). */
     pricePerSqft: integer("price_per_sqft"),
-    area: integer("area").notNull(), // sqft
+    /** Measured in `areaUnit`. */
+    area: integer("area").notNull(),
+    areaUnit: areaUnitEnum("area_unit").default("sqft").notNull(),
     bedrooms: integer("bedrooms").default(0),
     bathrooms: integer("bathrooms").default(0),
     balconies: integer("balconies").default(0),
@@ -352,3 +364,4 @@ export type PublisherType = (typeof publisherTypeEnum.enumValues)[number];
 export type ModerationStatus = (typeof moderationStatusEnum.enumValues)[number];
 export type ContactPreference =
   (typeof contactPreferenceEnum.enumValues)[number];
+export type AreaUnit = (typeof areaUnitEnum.enumValues)[number];

@@ -80,6 +80,7 @@ export default async function EditSellerPropertyPage({
 
       <PropertyForm
         propertyId={property.id}
+        initialAreaUnit={property.areaUnit}
         initial={{
           title: property.title,
           description: property.description,

@@ -20,7 +20,15 @@ export const leadSchema = z.object({
     .min(10, "Please enter a valid phone number")
     .max(20, "Phone number is too long")
     .regex(/^[+\d\s()-]+$/, "Please enter a valid phone number"),
-  email: z.string().email("Please enter a valid email address"),
+  // Optional: buyers often have no email; the mobile number is what matters.
+  // When given it must be valid. Stored as "" when blank (leads.email is NOT NULL).
+  email: z
+    .string()
+    .trim()
+    .max(200, "Email is too long")
+    .email("Please enter a valid email address")
+    .optional()
+    .or(z.literal("")),
   budget: z.string().max(100).optional().or(z.literal("")),
   preferredLocation: z.string().max(200).optional().or(z.literal("")),
   propertyId: z.coerce.number().int().positive().optional().nullable(),

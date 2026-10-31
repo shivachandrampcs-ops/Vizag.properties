@@ -11,6 +11,7 @@ import { deleteImage } from "./uploads";
 import { notify } from "./notifications";
 import { toStringList, type PropertyPayloadInput } from "./validations";
 import { findLocality } from "./localities";
+import { areaUnitForType, areaUnitLabel } from "./utils";
 
 /**
  * Shared property CRUD used by BOTH the seller API (`/api/seller/properties`)
@@ -65,6 +66,27 @@ function toNumber(value?: number | null): number | null {
     : value;
 }
 
+/**
+ * The area unit comes from the property type (plots: sq yards, everything
+ * else: sqft) and is decided here, never by the client.
+ *
+ * Existing rows are never converted. If an edit would change a listing's
+ * unit (e.g. an old plot saved in sqft) while keeping the old number, the
+ * save is refused so the old value is not silently reinterpreted — the seller
+ * has to enter the area again in the new unit.
+ */
+function checkAreaUnitChange(
+  payload: PropertyPayloadInput,
+  existing?: typeof properties.$inferSelect
+): string | null {
+  if (!existing) return null;
+  const unit = areaUnitForType(payload.propertyType);
+  if (existing.areaUnit !== unit && payload.area === existing.area) {
+    return `This listing's area was saved in ${areaUnitLabel(existing.areaUnit)}. Please enter the area again in ${areaUnitLabel(unit)}.`;
+  }
+  return null;
+}
+
 const UNKNOWN_LOCALITY_ERROR =
   "Please choose the locality from the suggested list.";
 
@@ -115,6 +137,7 @@ function buildRow({ payload, actor, accountId, adminId, existing }: WriteArgs) {
     price: payload.price,
     pricePerSqft: toNumber(payload.pricePerSqft),
     area: payload.area,
+    areaUnit: areaUnitForType(payload.propertyType),
     bedrooms: payload.bedrooms ?? 0,
     bathrooms: payload.bathrooms ?? 0,
     balconies: payload.balconies ?? 0,
@@ -278,6 +301,10 @@ export async function updateProperty(
   args: WriteArgs
 ) {
   const location = resolveLocation(args.payload.location, args.existing);
+  const unitError = checkAreaUnitChange(args.payload, args.existing);
+  if (unitError) {
+    return { ok: false as const, status: 400, error: unitError };
+  }
   if (!location) {
     return { ok: false as const, status: 400, error: UNKNOWN_LOCALITY_ERROR };
   }

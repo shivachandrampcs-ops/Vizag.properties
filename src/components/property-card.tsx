@@ -1,7 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Bed, Bath, Square, MapPin, Sparkles, Building2 } from "lucide-react";
-import { formatPrice, formatArea, propertyTypeLabel, statusLabel } from "@/lib/utils";
+import {
+  formatPrice,
+  formatArea,
+  areaUnitSingular,
+  propertyTypeLabel,
+  statusLabel,
+} from "@/lib/utils";
 import type { PropertyWithRelations } from "@/lib/utils-types";
 
 export function PropertyCard({
@@ -60,7 +66,8 @@ export function PropertyCard({
             </div>
             {property.pricePerSqft && (
               <div className="text-xs text-slate-300">
-                ₹ {property.pricePerSqft.toLocaleString("en-IN")} / sqft
+                ₹ {property.pricePerSqft.toLocaleString("en-IN")} /{" "}
+                {areaUnitSingular(property.areaUnit)}
               </div>
             )}
           </div>
@@ -96,7 +103,7 @@ export function PropertyCard({
           )}
           <div className="flex items-center gap-1.5">
             <Square className="h-4 w-4 text-brand-600" />
-            <span className="font-medium">{formatArea(property.area)}</span>
+            <span className="font-medium">{formatArea(property.area, property.areaUnit)}</span>
           </div>
         </div>
 

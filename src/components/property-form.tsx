@@ -2,14 +2,20 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   propertySchema,
   toStringList,
   type PropertyInput,
 } from "@/lib/validations";
-import { cn } from "@/lib/utils";
+import {
+  cn,
+  areaUnitForType,
+  areaUnitLabel,
+  areaUnitSingular,
+  type AreaUnit,
+} from "@/lib/utils";
 import { findLocality, localityOptions } from "@/lib/localities";
 import { ImageUploader, type UploadedImageValue } from "@/components/image-uploader";
 import {
@@ -40,6 +46,7 @@ type AccountOption = { id: number; name: string; publisherType?: string | null }
  */
 export function PropertyForm({
   initial,
+  initialAreaUnit,
   propertyId,
   existingImages = [],
   mode = "seller",
@@ -53,6 +60,8 @@ export function PropertyForm({
   redirectPath,
 }: {
   initial?: Partial<PropertyInput>;
+  /** Unit the existing listing's area was saved in (edit only). */
+  initialAreaUnit?: AreaUnit;
   propertyId?: number;
   existingImages?: ExistingImage[];
   /** "seller" (default): the signed-in seller manages their own property.
@@ -106,6 +115,7 @@ export function PropertyForm({
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(propertySchema),
@@ -143,6 +153,12 @@ export function PropertyForm({
       highlights: initial?.highlights ?? "",
     } as never,
   });
+
+  // The area unit follows the selected type (plots: sq yards). The server
+  // applies the same rule; this only keeps the labels in step.
+  const selectedType = useWatch({ control, name: "propertyType" });
+  const areaUnit = areaUnitForType(String(selectedType ?? ""));
+  const unitChanged = !!initialAreaUnit && initialAreaUnit !== areaUnit;
 
   async function onSubmit(data: Record<string, unknown>, intent: "draft" | "submit") {
     if (images.length === 0) {
@@ -339,25 +355,32 @@ export function PropertyForm({
             )}
           </div>
           <div>
-            <Label>Price per sqft (₹)</Label>
+            <Label>Price per {areaUnitSingular(areaUnit)} (₹)</Label>
             <input
               type="number"
               {...register("pricePerSqft")}
               className={inputClass}
-              placeholder="5000"
+              placeholder={areaUnit === "sqyd" ? "12500" : "5000"}
             />
           </div>
           <div>
-            <Label required>Area (sqft)</Label>
+            <Label required>Area ({areaUnitLabel(areaUnit)})</Label>
             <input
               type="number"
               {...register("area")}
               className={cn(inputClass, errors.area && "border-red-300")}
-              placeholder="1500"
+              placeholder={areaUnit === "sqyd" ? "200" : "1500"}
             />
             {errors.area && (
               <p className="mt-1 text-xs text-red-600">
                 {errors.area.message as string}
+              </p>
+            )}
+            {unitChanged && (
+              <p className="mt-1 text-xs text-amber-700">
+                This listing&apos;s area was saved in{" "}
+                {areaUnitLabel(initialAreaUnit)}. Please enter the area again in{" "}
+                {areaUnitLabel(areaUnit)}.
               </p>
             )}
           </div>

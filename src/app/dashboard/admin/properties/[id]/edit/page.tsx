@@ -67,6 +67,7 @@ export default async function AdminEditPropertyPage({
           publisherType: a.publisherType,
         }))}
         initialAccountId={property.builderId}
+        initialAreaUnit={property.areaUnit}
         initial={{
           title: property.title,
           description: property.description,
