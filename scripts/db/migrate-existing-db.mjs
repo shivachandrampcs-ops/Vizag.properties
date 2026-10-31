@@ -85,9 +85,11 @@ function expectedObjects(migrations) {
   const enums = {};
   for (const m of migrations.filter((m) => m.idx !== 0)) {
     for (const stmt of m.statements) {
-      const col = stmt.match(/^ALTER TABLE "(\w+)" ADD COLUMN "(\w+)"/);
+      // Also matches the idempotent forms (ADD COLUMN IF NOT EXISTS, and
+      // CREATE TYPE wrapped in a DO $$ ... duplicate_object ... $$ block).
+      const col = stmt.match(/^ALTER TABLE "(\w+)" ADD COLUMN (?:IF NOT EXISTS )?"(\w+)"/);
       if (col) (columns[col[1]] ??= []).push(col[2]);
-      const en = stmt.match(/^CREATE TYPE "public"\."(\w+)" AS ENUM\(([^)]*)\)/);
+      const en = stmt.match(/CREATE TYPE "public"\."(\w+)" AS ENUM\s*\(([^)]*)\)/);
       if (en) enums[en[1]] = en[2].split(",").map((v) => v.trim().replace(/^'|'$/g, ""));
     }
   }
@@ -101,14 +103,23 @@ function readJournal() {
     .sort((a, b) => a.idx - b.idx)
     .map((e) => {
       const file = path.join(DRIZZLE_DIR, `${e.tag}.sql`);
-      const sql = fs.readFileSync(file, "utf8");
+      const raw = fs.readFileSync(file, "utf8");
+      // Hash the LF form so the same migration has the same hash on Windows
+      // (CRLF working copies) and on Linux/Vercel (LF checkouts).
+      const sql = raw.replace(/\r\n/g, "\n");
+      const sha = (s) => createHash("sha256").update(s).digest("hex");
+      const hash = sha(sql);
       return {
         idx: e.idx,
         tag: e.tag,
         when: e.when,
         file,
         sql,
-        hash: createHash("sha256").update(sql).digest("hex"),
+        hash,
+        // Hashes older runs may have recorded for the same file: the raw bytes
+        // and the CRLF form (e.g. a migration applied from a Windows checkout).
+        // They identify the SAME migration and must count as "already applied".
+        knownHashes: [...new Set([hash, sha(raw), sha(sql.replace(/\n/g, "\r\n"))])],
         statements: sql
           .split("--> statement-breakpoint")
           .map((s) => s.trim())
@@ -198,7 +209,7 @@ async function main() {
     const plan = [];
     const baselinePresent = BASELINE_TABLES.every((t) => existingTables.includes(t));
     for (const m of migrations) {
-      const alreadyRecorded = applied.some((r) => r.hash === m.hash);
+      const alreadyRecorded = applied.some((r) => m.knownHashes.includes(r.hash));
       if (alreadyRecorded) {
         plan.push({ m, action: "skip", reason: "already recorded in journal" });
         continue;

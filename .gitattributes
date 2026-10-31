@@ -1,0 +1,4 @@
+# Migration files are identified by a sha256 of their content, so their bytes
+# must be identical on every machine (Windows working copies otherwise get
+# CRLF line endings and a different hash than Vercel's LF checkout).
+drizzle/** text eol=lf
