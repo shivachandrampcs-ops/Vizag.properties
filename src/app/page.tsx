@@ -27,7 +27,8 @@ import { sql } from "drizzle-orm";
 import { getFeaturedProperties, getLatestProperties } from "@/lib/queries";
 import { PropertyCard } from "@/components/property-card";
 import { PropertySearchBar } from "@/components/property-search-bar";
-import { VIZAG_LOCATIONS, SITE_CONFIG } from "@/lib/utils";
+import { SITE_CONFIG } from "@/lib/utils";
+import { HOMEPAGE_LOCALITIES } from "@/lib/localities";
 import { LOCATION_IMAGES, DEFAULT_LOCATION_IMAGE } from "@/lib/location-images";
 
 export const dynamic = "force-dynamic";
@@ -385,7 +386,7 @@ export default async function HomePage() {
             </p>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-            {VIZAG_LOCATIONS.slice(0, 18).map((loc, i) => {
+            {HOMEPAGE_LOCALITIES.map((loc, i) => {
               const img = LOCATION_IMAGES[loc] ?? DEFAULT_LOCATION_IMAGE;
               return (
                 <Link
@@ -412,6 +413,15 @@ export default async function HomePage() {
                 </Link>
               );
             })}
+          </div>
+          <div className="mt-8 text-center">
+            <Link
+              href="/localities"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700"
+            >
+              View all localities
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
         </div>
       </section>

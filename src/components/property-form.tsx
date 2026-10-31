@@ -9,7 +9,8 @@ import {
   toStringList,
   type PropertyInput,
 } from "@/lib/validations";
-import { VIZAG_LOCATIONS, cn } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { findLocality, localityOptions } from "@/lib/localities";
 import { ImageUploader, type UploadedImageValue } from "@/components/image-uploader";
 import {
   Save,
@@ -441,17 +442,23 @@ export function PropertyForm({
         <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-4">
           <div>
             <Label required>Area / Locality</Label>
-            <select
-              {...register("location")}
+            <input
+              type="text"
+              list="property-locality-options"
+              autoComplete="off"
+              {...register("location", {
+                // "bheemili" → "Bheemunipatnam"; unknown text is kept as typed
+                // and checked again on the server.
+                setValueAs: (v: string) => findLocality(v) ?? (v ?? "").trim(),
+              })}
               className={cn(inputClass, errors.location && "border-red-300")}
-            >
-              <option value="">Select</option>
-              {VIZAG_LOCATIONS.map((loc) => (
-                <option key={loc} value={loc}>
-                  {loc}
-                </option>
+              placeholder="Type to search, e.g. Madhurawada"
+            />
+            <datalist id="property-locality-options">
+              {localityOptions(initial?.location).map((loc) => (
+                <option key={loc} value={loc} />
               ))}
-            </select>
+            </datalist>
             {errors.location && (
               <p className="mt-1 text-xs text-red-600">
                 {errors.location.message as string}

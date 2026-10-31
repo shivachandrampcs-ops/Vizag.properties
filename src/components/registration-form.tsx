@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { LEGAL_PAGES_PUBLISHED } from "@/lib/constants";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -337,6 +339,19 @@ export function RegistrationForm({
         By creating an account you agree that submitted properties will be
         reviewed by the Vizag Properties team before going live.
       </p>
+      {LEGAL_PAGES_PUBLISHED && (
+      <p className="text-xs text-slate-500 text-center">
+        You also agree to our{" "}
+        <Link href="/privacy-policy" className="underline hover:text-brand-600">
+          Privacy Policy
+        </Link>{" "}
+        and{" "}
+        <Link href="/terms-and-conditions" className="underline hover:text-brand-600">
+          Terms &amp; Conditions
+        </Link>
+        .
+      </p>
+      )}
     </form>
   );
 }

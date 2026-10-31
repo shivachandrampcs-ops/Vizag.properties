@@ -33,3 +33,11 @@ export const MAX_LISTING_TAGS = 50;
 
 /** Maximum length of one amenity / highlight entry. */
 export const MAX_LISTING_TAG_LENGTH = 100;
+
+/**
+ * Privacy Policy / Terms & Conditions are drafts pending legal review.
+ * While false, the footer links and form consent lines to them are hidden
+ * (the pages stay reachable by URL and are `noindex`). Set to true only once
+ * the legal review is complete and the placeholders are filled in.
+ */
+export const LEGAL_PAGES_PUBLISHED = false;

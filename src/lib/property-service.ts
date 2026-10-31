@@ -10,6 +10,7 @@ import { createPropertySlug } from "./slug";
 import { deleteImage } from "./uploads";
 import { notify } from "./notifications";
 import { toStringList, type PropertyPayloadInput } from "./validations";
+import { findLocality } from "./localities";
 
 /**
  * Shared property CRUD used by BOTH the seller API (`/api/seller/properties`)
@@ -62,6 +63,26 @@ function toNumber(value?: number | null): number | null {
   return value === undefined || value === null || Number.isNaN(value)
     ? null
     : value;
+}
+
+const UNKNOWN_LOCALITY_ERROR =
+  "Please choose the locality from the suggested list.";
+
+/**
+ * Resolves the submitted locality to its canonical spelling.
+ * New listings must use a known locality. An existing listing may keep the
+ * locality it was saved with, even if that value is not in the list, so older
+ * records stay editable.
+ */
+function resolveLocation(
+  input: string,
+  existing?: typeof properties.$inferSelect
+): string | null {
+  const value = input.trim();
+  const known = findLocality(value);
+  if (known) return known;
+  if (existing && value === existing.location.trim()) return existing.location;
+  return null;
 }
 
 type WriteArgs = {
@@ -213,7 +234,12 @@ export async function syncPropertyImages(
 }
 
 export async function createProperty(args: WriteArgs) {
+  const location = resolveLocation(args.payload.location);
+  if (!location) {
+    return { ok: false as const, status: 400, error: UNKNOWN_LOCALITY_ERROR };
+  }
   const row = buildRow(args);
+  row.location = location;
   if (args.actor === "admin") {
     if (!args.targetAccountId) {
       return { ok: false as const, status: 400, error: "Please select an account" };
@@ -229,7 +255,7 @@ export async function createProperty(args: WriteArgs) {
     row.builderId = args.targetAccountId;
   }
 
-  const slug = await generateUniqueSlug(args.payload.title, args.payload.location);
+  const slug = await generateUniqueSlug(args.payload.title, location);
 
   const [inserted] = await db
     .insert(properties)
@@ -251,7 +277,12 @@ export async function updateProperty(
   propertyId: number,
   args: WriteArgs
 ) {
+  const location = resolveLocation(args.payload.location, args.existing);
+  if (!location) {
+    return { ok: false as const, status: 400, error: UNKNOWN_LOCALITY_ERROR };
+  }
   const row = buildRow(args);
+  row.location = location;
 
   if (args.actor === "admin" && args.targetAccountId) {
     const [account] = await db

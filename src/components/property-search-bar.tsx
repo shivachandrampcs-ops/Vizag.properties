@@ -3,7 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Search, MapPin, Home, IndianRupee } from "lucide-react";
-import { VIZAG_LOCATIONS } from "@/lib/utils";
+import { findLocality, localityOptions } from "@/lib/localities";
+
+/** Shows a URL alias such as "bheemili" as its canonical locality. */
+function toLocality(value?: string) {
+  return value ? findLocality(value) ?? value : "";
+}
 
 export function PropertySearchBar({
   variant = "hero",
@@ -19,7 +24,7 @@ export function PropertySearchBar({
 }) {
   const router = useRouter();
   const [search, setSearch] = useState(initialValues?.search ?? "");
-  const [location, setLocation] = useState(initialValues?.location ?? "");
+  const [location, setLocation] = useState(toLocality(initialValues?.location));
   const [propertyType, setPropertyType] = useState(
     initialValues?.propertyType ?? ""
   );
@@ -38,7 +43,7 @@ export function PropertySearchBar({
   ) {
     setPrevInitialValues(initialValues);
     setSearch(initialValues?.search ?? "");
-    setLocation(initialValues?.location ?? "");
+    setLocation(toLocality(initialValues?.location));
     setPropertyType(initialValues?.propertyType ?? "");
     setBudget(initialValues?.budget ?? "");
   }
@@ -86,7 +91,7 @@ export function PropertySearchBar({
             aria-label="Location"
           >
             <option value="">All Locations</option>
-            {VIZAG_LOCATIONS.map((loc) => (
+            {localityOptions(location).map((loc) => (
               <option key={loc} value={loc}>
                 {loc}
               </option>

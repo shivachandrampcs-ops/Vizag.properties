@@ -8,6 +8,7 @@ import {
 import { and, desc, eq, sql, ilike, or, count, inArray } from "drizzle-orm";
 import { createPropertySlug, createSlug } from "./slug";
 import { normalizePublisherType } from "./publishers";
+import { findLocality, localityMatchKeys, type Locality } from "./localities";
 
 export { createSlug, createPropertySlug };
 
@@ -226,6 +227,13 @@ export async function getLatestProperties(limit = 8) {
   return enrich(rows);
 }
 
+/** SQL twin of `localityKey()`: lower-case letters and digits only. */
+const LOCALITY_KEY_SQL = sql`lower(regexp_replace(${properties.location}, '[^a-zA-Z0-9]', '', 'g'))`;
+
+function locationMatches(locality: Locality) {
+  return inArray(LOCALITY_KEY_SQL, localityMatchKeys(locality));
+}
+
 export type PropertyFilters = {
   search?: string;
   location?: string;
@@ -241,17 +249,28 @@ export async function getProperties(filters: PropertyFilters = {}) {
 
   if (filters.search) {
     const term = `%${filters.search.toLowerCase()}%`;
+    // A search that is exactly a locality name or alias ("Bheemili") also
+    // matches listings stored under the canonical spelling.
+    const searchedLocality = findLocality(filters.search);
     conditions.push(
       or(
         ilike(properties.title, term),
         ilike(properties.description, term),
         ilike(properties.location, term),
-        ilike(properties.address, term)
+        ilike(properties.address, term),
+        ...(searchedLocality ? [locationMatches(searchedLocality)] : [])
       )!
     );
   }
   if (filters.location) {
-    conditions.push(eq(properties.location, filters.location));
+    const locality = findLocality(filters.location);
+    // Known locality → match its spelling variants; anything else keeps the
+    // original exact match so existing URLs behave as before.
+    conditions.push(
+      locality
+        ? locationMatches(locality)
+        : eq(properties.location, filters.location)
+    );
   }
   if (filters.propertyType) {
     conditions.push(

@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { VIZAG_LOCALITIES } from "./localities";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -67,34 +68,11 @@ export function furnishingLabel(f: string | null | undefined): string {
   return map[f] ?? titleCase(f);
 }
 
-export const VIZAG_LOCATIONS = [
-  "Madhurawada",
-  "Gajuwaka",
-  "MVP Colony",
-  "Dwaraka Nagar",
-  "Beach Road",
-  "Rushikonda",
-  "Yendada",
-  "Pendurthi",
-  "Anakapalle",
-  "Sabbavaram",
-  "Kommadi",
-  "Mangalapalem",
-  "Bheemunipatnam",
-  "Kancharapalem",
-  "Marripalem",
-  "Gopalapatnam",
-  "NAD Junction",
-  "Akkayyapalem",
-  "Siripuram",
-  "Waltair",
-  "Hanumanthawaka",
-  "Lankelapalem",
-  "Vepagunta",
-  "Arilova",
-  "Kapuluppada",
-  "Thagarapuvalasa",
-] as const;
+/**
+ * All Visakhapatnam localities (A–Z). Kept under its original name for the
+ * existing imports — the list itself lives in `./localities`.
+ */
+export const VIZAG_LOCATIONS = VIZAG_LOCALITIES;
 
 export const SITE_CONFIG = {
   name: "Vizag Properties",

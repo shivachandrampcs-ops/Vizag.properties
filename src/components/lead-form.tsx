@@ -1,12 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { leadSchema, type LeadInput } from "@/lib/validations";
 import { Send, Loader2, CheckCircle2, AlertCircle, MessageCircle, Phone } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { VIZAG_LOCATIONS, SITE_CONFIG, formatPrice, titleCase } from "@/lib/utils";
+import { SITE_CONFIG, formatPrice, titleCase } from "@/lib/utils";
+import { localityOptions } from "@/lib/localities";
+import { LEGAL_PAGES_PUBLISHED } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 type PropertyPrefill = {
@@ -250,7 +253,7 @@ export function LeadForm({
                   className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors"
                 >
                   <option value="">Select location</option>
-                  {VIZAG_LOCATIONS.map((loc) => (
+                  {localityOptions(property?.location).map((loc) => (
                     <option key={loc} value={loc}>
                       {loc}
                     </option>
@@ -303,6 +306,19 @@ export function LeadForm({
             <p className="text-xs text-slate-500 text-center">
               🔒 Your information is secure. We never spam.
             </p>
+            {LEGAL_PAGES_PUBLISHED && (
+            <p className="text-xs text-slate-500 text-center">
+              By submitting, you agree to our{" "}
+              <Link href="/privacy-policy" className="underline hover:text-brand-600">
+                Privacy Policy
+              </Link>{" "}
+              and{" "}
+              <Link href="/terms-and-conditions" className="underline hover:text-brand-600">
+                Terms &amp; Conditions
+              </Link>
+              .
+            </p>
+            )}
           </motion.form>
         )}
       </AnimatePresence>

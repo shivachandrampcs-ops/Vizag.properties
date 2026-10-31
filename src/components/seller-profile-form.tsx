@@ -6,7 +6,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { sellerProfileSchema } from "@/lib/validations";
 import type { z } from "zod";
-import { cn, VIZAG_LOCATIONS } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { localityOptions } from "@/lib/localities";
 import { AlertCircle, Loader2, Save } from "lucide-react";
 
 export type SellerProfileInitial = {
@@ -185,7 +186,7 @@ export function SellerProfileForm({
           <Label>Locality</Label>
           <select {...register("locality")} className={inputClass}>
             <option value="">Select locality</option>
-            {VIZAG_LOCATIONS.map((loc) => (
+            {localityOptions(initial.locality).map((loc) => (
               <option key={loc} value={loc}>
                 {loc}
               </option>

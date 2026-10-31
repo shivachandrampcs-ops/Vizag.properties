@@ -31,7 +31,9 @@ function LinkedinIcon({ className = "" }: { className?: string }) {
     </svg>
   );
 }
-import { SITE_CONFIG, VIZAG_LOCATIONS } from "@/lib/utils";
+import { SITE_CONFIG } from "@/lib/utils";
+import { FOOTER_LOCALITIES } from "@/lib/localities";
+import { LEGAL_PAGES_PUBLISHED } from "@/lib/constants";
 import { ConsultationCta } from "./consultation-cta";
 
 export function Footer() {
@@ -261,7 +263,7 @@ export function Footer() {
               Popular Locations
             </h3>
             <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
-              {VIZAG_LOCATIONS.slice(0, 12).map((loc) => (
+              {FOOTER_LOCALITIES.map((loc) => (
                 <li key={loc}>
                   <Link
                     href={`/properties?location=${encodeURIComponent(loc)}`}
@@ -272,6 +274,12 @@ export function Footer() {
                 </li>
               ))}
             </ul>
+            <Link
+              href="/localities"
+              className="mt-3 inline-block text-sm text-gold-400 hover:text-white transition-colors"
+            >
+              View all localities →
+            </Link>
           </div>
         </div>
       </div>
@@ -284,6 +292,22 @@ export function Footer() {
               © {new Date().getFullYear()} {SITE_CONFIG.name}. All rights
               reserved.
             </p>
+            {LEGAL_PAGES_PUBLISHED && (
+            <nav aria-label="Legal" className="flex items-center gap-4">
+              <Link
+                href="/privacy-policy"
+                className="hover:text-gold-400 transition-colors"
+              >
+                Privacy Policy
+              </Link>
+              <Link
+                href="/terms-and-conditions"
+                className="hover:text-gold-400 transition-colors"
+              >
+                Terms &amp; Conditions
+              </Link>
+            </nav>
+            )}
             <p>
               Built with care for property buyers in Visakhapatnam, Andhra
               Pradesh.
