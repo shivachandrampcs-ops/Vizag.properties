@@ -5,7 +5,7 @@ import { ArrowLeft, Building2 } from "lucide-react";
 import { BuilderLoginForm } from "@/components/builder-login-form";
 import { getCurrentAccount, getSession } from "@/lib/auth";
 import { SITE_CONFIG } from "@/lib/utils";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, CheckCircle2 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; reset?: string }>;
 }) {
   const session = await getSession();
   if (session?.role === "admin") redirect("/dashboard/admin");
@@ -36,6 +36,12 @@ export default async function LoginPage({
   const notice =
     sp.error === "inactive"
       ? "Your account is currently inactive. Please contact the Vizag Properties team."
+      : sp.error === "session"
+        ? "You were signed out because your password was changed. Please log in again."
+        : null;
+  const success =
+    sp.reset === "1"
+      ? "Your password has been reset. Log in with your new password."
       : null;
 
   return (
@@ -60,6 +66,15 @@ export default async function LoginPage({
               Builders, property owners and agents
             </p>
           </div>
+          {success && (
+            <div
+              role="status"
+              className="mt-6 rounded-lg bg-green-50 border border-green-200 p-3 flex items-start gap-2"
+            >
+              <CheckCircle2 className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
+              <p className="text-sm text-green-800">{success}</p>
+            </div>
+          )}
           {notice && (
             <div className="mt-6 rounded-lg bg-amber-50 border border-amber-200 p-3 flex items-start gap-2">
               <AlertCircle className="h-4 w-4 text-amber-600 mt-0.5 flex-shrink-0" />

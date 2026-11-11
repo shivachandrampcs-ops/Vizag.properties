@@ -315,6 +315,7 @@ export function PropertyForm({
               <option value="independent_house">Independent House</option>
               <option value="commercial">Commercial</option>
               <option value="penthouse">Penthouse</option>
+              <option value="commercial_land">Commercial Land</option>
             </select>
           </div>
           <div>

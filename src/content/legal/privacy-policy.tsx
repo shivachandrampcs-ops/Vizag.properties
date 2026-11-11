@@ -1,29 +1,20 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { LegalPage, Placeholder, type LegalSection } from "@/components/legal-page";
+import { Placeholder, type LegalSection } from "@/components/legal-page";
 import { SITE_CONFIG } from "@/lib/utils";
 
 /*
  * DRAFT — PENDING LEGAL REVIEW.
- * Kept `noindex` and out of the sitemap until a qualified legal professional
- * has reviewed it. Reviewer: confirm which provisions of the Digital Personal
- * Data Protection Act, 2023 and the DPDP Rules are in force on the
- * publication date, and complete every [placeholder].
+ * Shown as the "Privacy Policy" section of the About page (/about#privacy-policy).
+ * Reviewer: confirm which provisions of the Digital Personal Data Protection
+ * Act, 2023 and the DPDP Rules are in force on the publication date, and
+ * complete every [placeholder].
  */
 
-export const metadata: Metadata = {
-  title: "Privacy Policy (Draft)",
-  description:
-    "Draft privacy policy explaining how Vizag Properties collects, uses, shares and protects personal data.",
-  robots: { index: false, follow: true },
-  alternates: {
-    canonical: `${SITE_CONFIG.url}/privacy-policy`,
-  },
-};
+export const PRIVACY_ANCHOR = "privacy-policy";
 
 const sections: LegalSection[] = [
   {
-    id: "who-we-are",
+    id: "privacy-who-we-are",
     heading: "Who we are",
     body: (
       <>
@@ -46,7 +37,7 @@ const sections: LegalSection[] = [
     ),
   },
   {
-    id: "data-we-collect",
+    id: "privacy-data-we-collect",
     heading: "Personal data we collect",
     body: (
       <>
@@ -58,10 +49,10 @@ const sections: LegalSection[] = [
         </p>
         <p>
           <strong>When you register as a seller</strong>: your name, company or
-          business name, mobile number, WhatsApp number, email address, city,
-          locality, address, account type (builder, owner or agent) and
-          password. Passwords are stored only in hashed form; we cannot read
-          them.
+          business name, mobile number (used to log in), WhatsApp number,
+          email address (optional), city, locality, address, account type
+          (builder, owner or agent) and password. Passwords are stored only in
+          hashed form; we cannot read them.
         </p>
         <p>
           <strong>When you list a property</strong>: the listing details you
@@ -74,7 +65,7 @@ const sections: LegalSection[] = [
           information (used for security, abuse prevention and rate limiting),
           a login session cookie for signed-in users, and website usage
           information collected through Google Analytics (see{" "}
-          <a href="#cookies" className="text-brand-600 hover:text-brand-700">
+          <a href="#privacy-cookies" className="text-brand-600 hover:text-brand-700">
             Cookies and analytics
           </a>
           ).
@@ -83,7 +74,7 @@ const sections: LegalSection[] = [
     ),
   },
   {
-    id: "how-we-use",
+    id: "privacy-how-we-use",
     heading: "How we use your personal data",
     body: (
       <>
@@ -99,7 +90,7 @@ const sections: LegalSection[] = [
           </li>
           <li>
             To keep the platform secure, prevent spam and fraud, and enforce our{" "}
-            <Link href="/terms-and-conditions" className="text-brand-600 hover:text-brand-700">
+            <Link href="/about#terms-and-conditions" className="text-brand-600 hover:text-brand-700">
               Terms &amp; Conditions
             </Link>
             .
@@ -120,7 +111,7 @@ const sections: LegalSection[] = [
     ),
   },
   {
-    id: "sharing",
+    id: "privacy-sharing",
     heading: "Who we share it with",
     body: (
       <>
@@ -135,8 +126,9 @@ const sections: LegalSection[] = [
             <strong>Service providers who process data on our behalf</strong>,
             including website hosting, database hosting, image storage and
             delivery (Cloudinary), website analytics (Google Analytics),
-            workflow automation used to route enquiries, and map display
-            (OpenStreetMap map tiles).{" "}
+            workflow automation used to route enquiries, map display
+            (OpenStreetMap map tiles) and email delivery for password reset
+            links (Resend).{" "}
             <Placeholder>Confirm the full list of providers and where they process data</Placeholder>
           </li>
           <li>
@@ -156,7 +148,7 @@ const sections: LegalSection[] = [
     ),
   },
   {
-    id: "retention",
+    id: "privacy-retention",
     heading: "How long we keep it",
     body: (
       <p>
@@ -171,13 +163,14 @@ const sections: LegalSection[] = [
     ),
   },
   {
-    id: "security",
+    id: "privacy-security",
     heading: "How we protect it",
     body: (
       <p>
         We use reasonable security safeguards, including encrypted (HTTPS)
-        connections, hashed passwords and review of new listings before they
-        are published.{" "}
+        connections, hashed passwords, limits on repeated login and password
+        reset attempts, single-use password reset links that expire after 30
+        minutes, and review of new listings before they are published.{" "}
         <Placeholder>Describe other organisational safeguards, e.g. who can access enquiry data</Placeholder>{" "}
         No system is completely
         secure. If a personal data breach occurs, we will act in accordance with
@@ -187,7 +180,7 @@ const sections: LegalSection[] = [
     ),
   },
   {
-    id: "your-rights",
+    id: "privacy-your-rights",
     heading: "Your rights",
     body: (
       <>
@@ -213,7 +206,7 @@ const sections: LegalSection[] = [
     ),
   },
   {
-    id: "cookies",
+    id: "privacy-cookies",
     heading: "Cookies and analytics",
     body: (
       <>
@@ -234,7 +227,7 @@ const sections: LegalSection[] = [
     ),
   },
   {
-    id: "children",
+    id: "privacy-children",
     heading: "Children",
     body: (
       <p>
@@ -245,7 +238,7 @@ const sections: LegalSection[] = [
     ),
   },
   {
-    id: "contact",
+    id: "privacy-contact",
     heading: "Contact and grievance officer",
     body: (
       <>
@@ -280,7 +273,7 @@ const sections: LegalSection[] = [
     ),
   },
   {
-    id: "changes",
+    id: "privacy-changes",
     heading: "Changes to this policy",
     body: (
       <p>
@@ -292,21 +285,17 @@ const sections: LegalSection[] = [
   },
 ];
 
-export default function PrivacyPolicyPage() {
-  return (
-    <LegalPage
-      title="Privacy Policy"
-      intro={
-        <p>
-          This policy explains how {SITE_CONFIG.name} collects, uses, shares and
-          protects your personal data when you use our website, send an
-          enquiry, or list a property. It is written with reference to the
-          Information Technology Act, 2000 and its rules, and the Digital
-          Personal Data Protection Act, 2023 and the rules made under it, to
-          the extent they are in force.
-        </p>
-      }
-      sections={sections}
-    />
-  );
-}
+export const PRIVACY_TITLE = "Privacy Policy";
+
+export const PRIVACY_INTRO = (
+  <p>
+    This policy explains how {SITE_CONFIG.name} collects, uses, shares and
+    protects your personal data when you use our website, send an
+    enquiry, or list a property. It is written with reference to the
+    Information Technology Act, 2000 and its rules, and the Digital
+    Personal Data Protection Act, 2023 and the rules made under it, to
+    the extent they are in force.
+  </p>
+);
+
+export const PRIVACY_SECTIONS = sections;

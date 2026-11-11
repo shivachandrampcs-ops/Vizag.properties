@@ -295,13 +295,13 @@ export function Footer() {
             {LEGAL_PAGES_PUBLISHED && (
             <nav aria-label="Legal" className="flex items-center gap-4">
               <Link
-                href="/privacy-policy"
+                href="/about#privacy-policy"
                 className="hover:text-gold-400 transition-colors"
               >
                 Privacy Policy
               </Link>
               <Link
-                href="/terms-and-conditions"
+                href="/about#terms-and-conditions"
                 className="hover:text-gold-400 transition-colors"
               >
                 Terms &amp; Conditions

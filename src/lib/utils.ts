@@ -27,9 +27,17 @@ export function formatPriceFull(price: number): string {
 
 export type AreaUnit = "sqft" | "sqyd";
 
-/** Plots are measured in square yards; every other type in square feet. */
+/** Property types whose area is quoted in square yards (land). */
+export const SQYD_PROPERTY_TYPES: readonly string[] = ["plot", "commercial_land"];
+
+/**
+ * Area unit by property type (approved rules):
+ *   Plot / open plot, commercial land          -> square yards
+ *   Flat / apartment, penthouse, villa,
+ *   independent house, commercial building     -> square feet
+ */
 export function areaUnitForType(propertyType: string): AreaUnit {
-  return propertyType === "plot" ? "sqyd" : "sqft";
+  return SQYD_PROPERTY_TYPES.includes(propertyType) ? "sqyd" : "sqft";
 }
 
 /** Short unit label. "sqft" is kept exactly as before (SEO-visible text). */
@@ -61,6 +69,7 @@ export function propertyTypeLabel(type: string): string {
     independent_house: "Independent House",
     commercial: "Commercial",
     penthouse: "Penthouse",
+    commercial_land: "Commercial Land",
   };
   return map[type] ?? titleCase(type);
 }

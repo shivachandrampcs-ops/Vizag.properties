@@ -17,6 +17,26 @@ import {
   Key,
 } from "lucide-react";
 import { SITE_CONFIG } from "@/lib/utils";
+import { LegalDocumentSection } from "@/components/legal-page";
+import {
+  PRIVACY_ANCHOR,
+  PRIVACY_INTRO,
+  PRIVACY_SECTIONS,
+  PRIVACY_TITLE,
+} from "@/content/legal/privacy-policy";
+import {
+  TERMS_ANCHOR,
+  TERMS_INTRO,
+  TERMS_SECTIONS,
+  TERMS_TITLE,
+} from "@/content/legal/terms-and-conditions";
+
+/** In-page navigation: About Us, Privacy Policy, Terms & Conditions. */
+const aboutSubNav = [
+  { href: "#about-us", label: "About Us" },
+  { href: `#${PRIVACY_ANCHOR}`, label: PRIVACY_TITLE },
+  { href: `#${TERMS_ANCHOR}`, label: TERMS_TITLE },
+];
 
 export const dynamic = "force-dynamic";
 
@@ -81,7 +101,10 @@ export default function AboutPage() {
       />
 
       {/* Hero */}
-      <section className="relative hero-gradient text-white py-16 md:py-24">
+      <section
+        id="about-top"
+        className="relative hero-gradient text-white py-16 md:py-24"
+      >
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav className="flex items-center gap-2 text-xs text-slate-300 mb-4">
             <Link href="/" className="hover:text-gold-400">
@@ -108,6 +131,27 @@ export default function AboutPage() {
         </div>
       </section>
 
+      {/* About sub-navigation */}
+      <nav
+        aria-label="About sections"
+        className="bg-white border-b border-slate-200"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <ul className="flex gap-2 overflow-x-auto py-3 text-sm font-medium">
+            {aboutSubNav.map((item) => (
+              <li key={item.href} className="flex-shrink-0">
+                <a
+                  href={item.href}
+                  className="inline-flex items-center px-4 py-2 rounded-full border border-slate-200 text-slate-700 hover:border-brand-300 hover:text-brand-700 hover:bg-brand-50 transition-colors"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </nav>
+
       {/* Stats */}
       <section className="py-10 md:py-12 bg-white border-b border-slate-200">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -125,7 +169,10 @@ export default function AboutPage() {
       </section>
 
       {/* Who we are */}
-      <section className="py-16 md:py-24 section-gradient">
+      <section
+        id="about-us"
+        className="scroll-mt-32 py-16 md:py-24 section-gradient"
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
@@ -343,6 +390,20 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+
+      {/* Legal documents (drafts pending legal review) */}
+      <LegalDocumentSection
+        id={PRIVACY_ANCHOR}
+        title={PRIVACY_TITLE}
+        intro={PRIVACY_INTRO}
+        sections={PRIVACY_SECTIONS}
+      />
+      <LegalDocumentSection
+        id={TERMS_ANCHOR}
+        title={TERMS_TITLE}
+        intro={TERMS_INTRO}
+        sections={TERMS_SECTIONS}
+      />
     </>
   );
 }

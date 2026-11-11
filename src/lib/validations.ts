@@ -5,6 +5,12 @@ import {
   MAX_PROPERTY_IMAGES,
   MIN_REJECTION_REASON_LENGTH,
 } from "./constants";
+import { isValidIndianMobile, parseLoginIdentifier } from "./phone";
+import {
+  PASSWORD_MAX_BYTES,
+  PASSWORD_MIN_LENGTH,
+  passwordByteLength,
+} from "./password-policy";
 
 // ────────────────────────────────────────────────────────────
 // LEADS
@@ -47,6 +53,7 @@ export type LeadInput = z.infer<typeof leadSchema>;
 // AUTH
 // ────────────────────────────────────────────────────────────
 
+/** Admin login (email + password) - unchanged. */
 export const loginSchema = z.object({
   email: z.string().email("Please enter a valid email"),
   password: z.string().min(6, "Password must be at least 6 characters"),
@@ -54,12 +61,50 @@ export const loginSchema = z.object({
 
 export type LoginInput = z.infer<typeof loginSchema>;
 
+/**
+ * Seller login: one field that accepts a mobile number or an email address.
+ * No minimum password length here, so passwords created under older rules
+ * keep working.
+ */
+export const sellerLoginSchema = z.object({
+  identifier: z
+    .string()
+    .trim()
+    .min(1, "Enter your mobile number or email")
+    .max(200, "Too long")
+    .refine((v) => parseLoginIdentifier(v).kind !== "invalid", {
+      message: "Enter a valid 10-digit mobile number or email address",
+    }),
+  password: z.string().min(1, "Enter your password").max(200, "Password is too long"),
+});
+
+export type SellerLoginInput = z.infer<typeof sellerLoginSchema>;
+
+/** Rules for every NEW password (registration, reset, change). */
+export const newPasswordSchema = z
+  .string()
+  .min(PASSWORD_MIN_LENGTH, `Password must be at least ${PASSWORD_MIN_LENGTH} characters`)
+  .refine((v) => passwordByteLength(v) <= PASSWORD_MAX_BYTES, {
+    message: "Password is too long (maximum 72 characters)",
+  });
+
 const indianPhone = z
   .string()
   .trim()
-  .min(10, "Please enter a valid mobile number")
-  .max(15, "Mobile number is too long")
-  .regex(/^\+?\d[\d\s()-]{8,13}\d$/, "Please enter a valid mobile number");
+  .min(1, "Mobile number is required")
+  .max(20, "Mobile number is too long")
+  .refine(isValidIndianMobile, {
+    message: "Enter a valid 10-digit Indian mobile number",
+  });
+
+/** Optional email: blank is allowed, anything else must be a valid address. */
+const optionalEmail = z
+  .string()
+  .trim()
+  .max(200, "Email is too long")
+  .email("Please enter a valid email address")
+  .optional()
+  .or(z.literal(""));
 
 /** Self-service registration for Builders, Property Owners and Agents. */
 export const registrationSchema = z
@@ -78,7 +123,7 @@ export const registrationSchema = z
       .max(200, "Company name is too long")
       .optional()
       .or(z.literal("")),
-    email: z.string().trim().email("Please enter a valid email address"),
+    email: optionalEmail,
     mobile: indianPhone,
     whatsapp: z
       .string()
@@ -86,10 +131,7 @@ export const registrationSchema = z
       .max(15, "WhatsApp number is too long")
       .optional()
       .or(z.literal("")),
-    password: z
-      .string()
-      .min(8, "Password must be at least 8 characters")
-      .max(200, "Password is too long"),
+    password: newPasswordSchema,
     confirmPassword: z.string(),
     city: z
       .string()
@@ -116,6 +158,51 @@ export const registrationSchema = z
   });
 
 export type RegistrationInput = z.infer<typeof registrationSchema>;
+
+// ────────────────────────────────────────────────────────────
+// PASSWORD RECOVERY / CHANGE
+// ────────────────────────────────────────────────────────────
+
+export const forgotPasswordSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .min(1, "Enter your registered email address")
+    .max(200, "Email is too long")
+    .email("Please enter a valid email address"),
+});
+
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+
+export const resetPasswordSchema = z
+  .object({
+    token: z.string().trim().min(20, "Invalid reset link").max(200, "Invalid reset link"),
+    password: newPasswordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine((d) => d.password === d.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
+
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Enter your current password").max(200),
+    newPassword: newPasswordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine((d) => d.newPassword === d.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  })
+  .refine((d) => d.newPassword !== d.currentPassword, {
+    message: "Choose a password different from your current one",
+    path: ["newPassword"],
+  });
+
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 
 // ────────────────────────────────────────────────────────────
 // PROPERTIES
@@ -159,6 +246,7 @@ export const propertySchema = z.object({
     "independent_house",
     "commercial",
     "penthouse",
+    "commercial_land",
   ]),
   status: z.enum([
     "ready_to_move",
@@ -338,7 +426,9 @@ export const sellerProfileSchema = z.object({
     .max(20, "WhatsApp number is too long")
     .optional()
     .or(z.literal("")),
-  email: z.string().trim().email("Please enter a valid email address"),
+  // Optional since mobile-number accounts were introduced. Needed only for
+  // password reset by email.
+  email: optionalEmail,
   locality: z
     .string()
     .trim()

@@ -12,7 +12,7 @@ import { AlertCircle, Loader2, Save } from "lucide-react";
 
 export type SellerProfileInitial = {
   name: string;
-  email: string;
+  email: string | null;
   phone: string;
   companyName?: string | null;
   whatsappNumber?: string | null;
@@ -55,7 +55,7 @@ export function SellerProfileForm({
     resolver: zodResolver(sellerProfileSchema),
     defaultValues: {
       name: initial.name,
-      email: initial.email,
+      email: initial.email ?? "",
       phone: initial.phone,
       companyName: initial.companyName ?? "",
       whatsappNumber: initial.whatsappNumber ?? "",
@@ -148,28 +148,42 @@ export function SellerProfileForm({
           />
         </div>
         <div>
-          <Label required>Email</Label>
+          <Label required>Mobile Number</Label>
           <input
-            type="email"
-            {...register("email")}
-            className={cn(inputClass, errors.email && "border-red-300")}
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            {...register("phone")}
+            aria-invalid={Boolean(errors.phone)}
+            className={cn(inputClass, errors.phone && "border-red-300")}
           />
-          {errors.email && (
+          {errors.phone ? (
             <p className="mt-1 text-xs text-red-600">
-              {errors.email.message as string}
+              {errors.phone.message as string}
+            </p>
+          ) : (
+            <p className="mt-1 text-xs text-slate-500">
+              A valid Indian mobile number can also be used to log in.
             </p>
           )}
         </div>
         <div>
-          <Label required>Mobile Number</Label>
+          <Label>Email (optional)</Label>
           <input
-            type="tel"
-            {...register("phone")}
-            className={cn(inputClass, errors.phone && "border-red-300")}
+            type="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            {...register("email")}
+            aria-invalid={Boolean(errors.email)}
+            className={cn(inputClass, errors.email && "border-red-300")}
           />
-          {errors.phone && (
+          {errors.email ? (
             <p className="mt-1 text-xs text-red-600">
-              {errors.phone.message as string}
+              {errors.email.message as string}
+            </p>
+          ) : (
+            <p className="mt-1 text-xs text-slate-500">
+              Needed to reset a forgotten password by email.
             </p>
           )}
         </div>

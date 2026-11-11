@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { LEGAL_PAGES_PUBLISHED } from "@/lib/constants";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   registrationSchema,
@@ -16,11 +16,9 @@ import {
   Loader2,
   UserRound,
   Building2,
-  KeyRound,
-  Eye,
-  EyeOff,
 } from "lucide-react";
 import { PUBLISHER_TYPES, PUBLISHER_TYPE_LABEL } from "@/lib/publishers";
+import { PasswordInput, PasswordStrengthHint } from "@/components/password-input";
 
 export function RegistrationForm({
   defaultAccountType = "owner",
@@ -30,7 +28,6 @@ export function RegistrationForm({
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
 
   const [accountType, setAccountType] =
     useState<RegistrationInput["accountType"]>(defaultAccountType);
@@ -39,6 +36,7 @@ export function RegistrationForm({
     register,
     handleSubmit,
     setValue,
+    control,
     formState: { errors },
   } = useForm<RegistrationInput>({
     resolver: zodResolver(registrationSchema),
@@ -56,6 +54,8 @@ export function RegistrationForm({
       address: "",
     },
   });
+
+  const password = useWatch({ control, name: "password" }) ?? "";
 
   async function onSubmit(data: RegistrationInput) {
     setLoading(true);
@@ -191,33 +191,44 @@ export function RegistrationForm({
       {/* Contact */}
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
-          <Label required>Email</Label>
-          <input
-            type="email"
-            autoComplete="email"
-            {...register("email")}
-            className={cn(inputClass, errors.email && "border-red-300")}
-            placeholder="you@example.com"
-          />
-          {errors.email && (
-            <p className="mt-1 text-xs text-red-600">
-              {errors.email.message as string}
-            </p>
-          )}
-        </div>
-        <div>
           <Label required>Mobile Number</Label>
           <input
             type="tel"
             inputMode="tel"
             autoComplete="tel"
             {...register("mobile")}
+            aria-invalid={Boolean(errors.mobile)}
             className={cn(inputClass, errors.mobile && "border-red-300")}
-            placeholder="+91 98765 43210"
+            placeholder="98765 43210"
           />
-          {errors.mobile && (
+          {errors.mobile ? (
             <p className="mt-1 text-xs text-red-600">
               {errors.mobile.message as string}
+            </p>
+          ) : (
+            <p className="mt-1 text-xs text-slate-500">
+              You&apos;ll use this number to log in.
+            </p>
+          )}
+        </div>
+        <div>
+          <Label>Email (optional)</Label>
+          <input
+            type="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            {...register("email")}
+            aria-invalid={Boolean(errors.email)}
+            className={cn(inputClass, errors.email && "border-red-300")}
+            placeholder="you@example.com"
+          />
+          {errors.email ? (
+            <p className="mt-1 text-xs text-red-600">
+              {errors.email.message as string}
+            </p>
+          ) : (
+            <p className="mt-1 text-xs text-slate-500">
+              Add an email to be able to reset a forgotten password.
             </p>
           )}
         </div>
@@ -271,46 +282,29 @@ export function RegistrationForm({
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
           <Label required>Password</Label>
-          <div className="relative">
-            <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-            <input
-              type={showPassword ? "text" : "password"}
-              autoComplete="new-password"
-              {...register("password")}
-              className={cn(
-                inputClass,
-                "pl-10 pr-10",
-                errors.password && "border-red-300"
-              )}
-              placeholder="At least 8 characters"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((s) => !s)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
-              aria-label={showPassword ? "Hide password" : "Show password"}
-            >
-              {showPassword ? (
-                <EyeOff className="h-4 w-4" />
-              ) : (
-                <Eye className="h-4 w-4" />
-              )}
-            </button>
-          </div>
-          {errors.password && (
+          <PasswordInput
+            autoComplete="new-password"
+            placeholder="At least 8 characters"
+            invalid={Boolean(errors.password)}
+            aria-invalid={Boolean(errors.password)}
+            {...register("password")}
+          />
+          {errors.password ? (
             <p className="mt-1 text-xs text-red-600">
               {errors.password.message as string}
             </p>
+          ) : (
+            <PasswordStrengthHint password={password} />
           )}
         </div>
         <div>
           <Label required>Confirm Password</Label>
-          <input
-            type={showPassword ? "text" : "password"}
+          <PasswordInput
             autoComplete="new-password"
-            {...register("confirmPassword")}
-            className={cn(inputClass, errors.confirmPassword && "border-red-300")}
             placeholder="Re-enter your password"
+            invalid={Boolean(errors.confirmPassword)}
+            aria-invalid={Boolean(errors.confirmPassword)}
+            {...register("confirmPassword")}
           />
           {errors.confirmPassword && (
             <p className="mt-1 text-xs text-red-600">
@@ -342,11 +336,11 @@ export function RegistrationForm({
       {LEGAL_PAGES_PUBLISHED && (
       <p className="text-xs text-slate-500 text-center">
         You also agree to our{" "}
-        <Link href="/privacy-policy" className="underline hover:text-brand-600">
+        <Link href="/about#privacy-policy" className="underline hover:text-brand-600">
           Privacy Policy
         </Link>{" "}
         and{" "}
-        <Link href="/terms-and-conditions" className="underline hover:text-brand-600">
+        <Link href="/about#terms-and-conditions" className="underline hover:text-brand-600">
           Terms &amp; Conditions
         </Link>
         .

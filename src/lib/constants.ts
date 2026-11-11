@@ -35,9 +35,10 @@ export const MAX_LISTING_TAGS = 50;
 export const MAX_LISTING_TAG_LENGTH = 100;
 
 /**
- * Privacy Policy / Terms & Conditions are drafts pending legal review.
- * While false, the footer links and form consent lines to them are hidden
- * (the pages stay reachable by URL and are `noindex`). Set to true only once
- * the legal review is complete and the placeholders are filled in.
+ * Privacy Policy / Terms & Conditions are drafts pending legal review. They are
+ * sections of the About page (/about#privacy-policy, /about#terms-and-conditions)
+ * and are always reachable from the "About" navigation menu. While this is
+ * false, the footer links and form consent lines to them stay hidden. Set to
+ * true only once the legal review is complete and the placeholders are filled.
  */
 export const LEGAL_PAGES_PUBLISHED = false;

@@ -1,29 +1,21 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { LegalPage, Placeholder, type LegalSection } from "@/components/legal-page";
+import { Placeholder, type LegalSection } from "@/components/legal-page";
 import { SITE_CONFIG } from "@/lib/utils";
 
 /*
  * DRAFT — PENDING LEGAL REVIEW.
- * Kept `noindex` and out of the sitemap until a qualified legal professional
- * has reviewed it and every [placeholder] is completed.
+ * Shown as the "Terms & Conditions" section of the About page
+ * (/about#terms-and-conditions) until a qualified legal professional has
+ * reviewed it and every [placeholder] is completed.
  */
 
-export const metadata: Metadata = {
-  title: "Terms & Conditions (Draft)",
-  description:
-    "Draft terms and conditions for using the Vizag Properties website as a buyer or as a seller listing a property.",
-  robots: { index: false, follow: true },
-  alternates: {
-    canonical: `${SITE_CONFIG.url}/terms-and-conditions`,
-  },
-};
+export const TERMS_ANCHOR = "terms-and-conditions";
 
 const link = "text-brand-600 hover:text-brand-700";
 
 const sections: LegalSection[] = [
   {
-    id: "acceptance",
+    id: "terms-acceptance",
     heading: "About these terms",
     body: (
       <>
@@ -37,7 +29,7 @@ const sections: LegalSection[] = [
         </p>
         <p>
           Our{" "}
-          <Link href="/privacy-policy" className={link}>
+          <Link href="/about#privacy-policy" className={link}>
             Privacy Policy
           </Link>{" "}
           explains how we handle personal data and forms part of these terms.
@@ -46,7 +38,7 @@ const sections: LegalSection[] = [
     ),
   },
   {
-    id: "our-service",
+    id: "terms-our-service",
     heading: "What we do — and what we do not do",
     body: (
       <>
@@ -71,7 +63,7 @@ const sections: LegalSection[] = [
     ),
   },
   {
-    id: "eligibility",
+    id: "terms-eligibility",
     heading: "Eligibility and accounts",
     body: (
       <ul>
@@ -93,7 +85,7 @@ const sections: LegalSection[] = [
     ),
   },
   {
-    id: "buyers",
+    id: "terms-buyers",
     heading: "For buyers",
     body: (
       <>
@@ -113,7 +105,7 @@ const sections: LegalSection[] = [
     ),
   },
   {
-    id: "sellers",
+    id: "terms-sellers",
     heading: "For sellers",
     body: (
       <>
@@ -151,7 +143,7 @@ const sections: LegalSection[] = [
     ),
   },
   {
-    id: "prohibited",
+    id: "terms-prohibited",
     heading: "Prohibited use",
     body: (
       <>
@@ -168,7 +160,7 @@ const sections: LegalSection[] = [
     ),
   },
   {
-    id: "liability",
+    id: "terms-liability",
     heading: "Disclaimers and limitation of liability",
     body: (
       <>
@@ -192,7 +184,7 @@ const sections: LegalSection[] = [
     ),
   },
   {
-    id: "complaints",
+    id: "terms-complaints",
     heading: "Complaints and grievance officer",
     body: (
       <>
@@ -228,7 +220,7 @@ const sections: LegalSection[] = [
     ),
   },
   {
-    id: "law",
+    id: "terms-law",
     heading: "Governing law",
     body: (
       <p>
@@ -240,7 +232,7 @@ const sections: LegalSection[] = [
     ),
   },
   {
-    id: "changes",
+    id: "terms-changes",
     heading: "Changes to these terms",
     body: (
       <p>
@@ -253,18 +245,14 @@ const sections: LegalSection[] = [
   },
 ];
 
-export default function TermsPage() {
-  return (
-    <LegalPage
-      title="Terms & Conditions"
-      intro={
-        <p>
-          Please read these terms carefully. They apply to everyone who uses{" "}
-          {SITE_CONFIG.name}, whether you are looking for a property or listing
-          one.
-        </p>
-      }
-      sections={sections}
-    />
-  );
-}
+export const TERMS_TITLE = "Terms & Conditions";
+
+export const TERMS_INTRO = (
+  <p>
+    Please read these terms carefully. They apply to everyone who uses{" "}
+    {SITE_CONFIG.name}, whether you are looking for a property or listing
+    one.
+  </p>
+);
+
+export const TERMS_SECTIONS = sections;

@@ -25,6 +25,18 @@ const navItems = [
   { href: "/contact", label: "Contact", icon: Mail },
 ];
 
+/**
+ * Items under "About". Privacy Policy and Terms & Conditions are sections of
+ * the About page. The "About" link itself (href /about) is unchanged; the
+ * sub-menu is extra and always present in the HTML (shown on hover / focus /
+ * tap), so crawlers still see the same internal link.
+ */
+const aboutItems = [
+  { href: "/about", label: "About Us" },
+  { href: "/about#privacy-policy", label: "Privacy Policy" },
+  { href: "/about#terms-and-conditions", label: "Terms & Conditions" },
+];
+
 const loginItems = [
   { href: "/login", label: "Seller Login (Builder / Owner / Agent)" },
   { href: "/login/admin", label: "Admin Login" },
@@ -34,6 +46,7 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const pathname = usePathname();
 
   // Close the mobile menu / login dropdown whenever the route changes.
@@ -44,6 +57,7 @@ export function Navbar() {
     setPrevPathname(pathname);
     setOpen(false);
     setLoginOpen(false);
+    setAboutOpen(false);
   }
 
   useEffect(() => {
@@ -117,7 +131,7 @@ export function Navbar() {
                 item.href === "/"
                   ? pathname === "/"
                   : pathname.startsWith(item.href);
-              return (
+              const link = (
                 <Link
                   key={item.href}
                   href={item.href}
@@ -130,6 +144,49 @@ export function Navbar() {
                 >
                   {item.label}
                 </Link>
+              );
+              if (item.href !== "/about") return link;
+              return (
+                <div
+                  key={item.href}
+                  className="relative group flex items-center"
+                  onMouseLeave={() => setAboutOpen(false)}
+                >
+                  {link}
+                  <button
+                    type="button"
+                    onClick={() => setAboutOpen((v) => !v)}
+                    className="-ml-2 p-1.5 rounded-md text-slate-500 hover:text-brand-700 hover:bg-slate-50"
+                    aria-label="Show About menu"
+                    aria-expanded={aboutOpen}
+                    aria-controls="about-menu"
+                  >
+                    <ChevronDown className="h-3 w-3" />
+                  </button>
+                  <div
+                    id="about-menu"
+                    className={cn(
+                      "absolute left-0 top-full pt-2 w-56 transition-opacity duration-150",
+                      aboutOpen
+                        ? "visible opacity-100"
+                        : "invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
+                    )}
+                  >
+                    <div className="rounded-xl bg-white shadow-xl border border-slate-200 overflow-hidden">
+                      {aboutItems.map((sub) => (
+                        <Link
+                          key={sub.href}
+                          href={sub.href}
+                          onClick={() => setAboutOpen(false)}
+                          className="flex items-center gap-2 px-4 py-3 text-sm text-slate-700 hover:bg-slate-50 hover:text-brand-700 transition-colors"
+                        >
+                          <div className="h-2 w-2 rounded-full bg-brand-500" />
+                          {sub.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                </div>
               );
             })}
 
@@ -215,19 +272,34 @@ export function Navbar() {
                     ? pathname === "/"
                     : pathname.startsWith(item.href);
                 return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={cn(
-                      "flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg transition-colors",
-                      active
-                        ? "text-brand-700 bg-brand-50"
-                        : "text-slate-700 hover:bg-slate-50"
+                  <div key={item.href}>
+                    <Link
+                      href={item.href}
+                      className={cn(
+                        "flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg transition-colors",
+                        active
+                          ? "text-brand-700 bg-brand-50"
+                          : "text-slate-700 hover:bg-slate-50"
+                      )}
+                    >
+                      <Icon className="h-4 w-4" />
+                      {item.label}
+                    </Link>
+                    {item.href === "/about" && (
+                      <div className="ml-11 border-l border-slate-200">
+                        {aboutItems.slice(1).map((sub) => (
+                          <Link
+                            key={sub.href}
+                            href={sub.href}
+                            onClick={() => setOpen(false)}
+                            className="block px-4 py-2.5 text-sm text-slate-600 hover:text-brand-700 hover:bg-slate-50 rounded-r-lg"
+                          >
+                            {sub.label}
+                          </Link>
+                        ))}
+                      </div>
                     )}
-                  >
-                    <Icon className="h-4 w-4" />
-                    {item.label}
-                  </Link>
+                  </div>
                 );
               })}
               <div className="pt-2 mt-2 border-t border-slate-200">

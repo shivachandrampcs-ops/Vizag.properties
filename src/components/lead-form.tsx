@@ -309,11 +309,11 @@ export function LeadForm({
             {LEGAL_PAGES_PUBLISHED && (
             <p className="text-xs text-slate-500 text-center">
               By submitting, you agree to our{" "}
-              <Link href="/privacy-policy" className="underline hover:text-brand-600">
+              <Link href="/about#privacy-policy" className="underline hover:text-brand-600">
                 Privacy Policy
               </Link>{" "}
               and{" "}
-              <Link href="/terms-and-conditions" className="underline hover:text-brand-600">
+              <Link href="/about#terms-and-conditions" className="underline hover:text-brand-600">
                 Terms &amp; Conditions
               </Link>
               .
