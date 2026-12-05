@@ -2,10 +2,11 @@ import { NextResponse } from "next/server";
 import {
   getSellerSession,
   getSession,
+  isSellerSessionCurrent,
   type SessionUser,
 } from "./auth";
 import { db } from "@/db";
-import { builders } from "@/db/schema";
+import { admins, builders } from "@/db/schema";
 import { eq } from "drizzle-orm";
 
 export type GuardResult<T> =
@@ -51,9 +52,14 @@ export async function requireSeller(): Promise<GuardResult<SessionUser>> {
   const session = await getSellerSession();
   if (!session) return { ok: false, response: unauthorized("Please log in to continue") };
 
-  // Make sure the account still exists and has not been deactivated.
+  // Make sure the account still exists, has not been deactivated, and the
+  // session was not revoked by a password change / reset.
   const [account] = await db
-    .select({ id: builders.id, isActive: builders.isActive })
+    .select({
+      id: builders.id,
+      isActive: builders.isActive,
+      sessionVersion: builders.sessionVersion,
+    })
     .from(builders)
     .where(eq(builders.id, session.id))
     .limit(1);
@@ -62,6 +68,12 @@ export async function requireSeller(): Promise<GuardResult<SessionUser>> {
     return {
       ok: false,
       response: forbidden("Your account is inactive. Please contact support."),
+    };
+  }
+  if (!isSellerSessionCurrent(session, account)) {
+    return {
+      ok: false,
+      response: unauthorized("Your session has expired. Please log in again."),
     };
   }
 
@@ -73,7 +85,37 @@ export async function requireAdmin(): Promise<GuardResult<SessionUser>> {
   if (!session || session.role !== "admin") {
     return { ok: false, response: unauthorized("Admin access required") };
   }
+  // The signed token alone is not enough: the admin must still exist.
+  const [admin] = await db
+    .select({ id: admins.id })
+    .from(admins)
+    .where(eq(admins.id, session.id))
+    .limit(1);
+  if (!admin) {
+    return { ok: false, response: unauthorized("Admin access required") };
+  }
   return { ok: true, session };
+}
+
+/**
+ * Cross-site request protection for state-changing auth endpoints (defence in
+ * depth on top of SameSite=Lax cookies). Browsers send an Origin header on
+ * every cross-origin POST; when present it must match this site's host.
+ * Requests without an Origin header (non-browser clients) are allowed - they
+ * cannot carry a victim's cookies.
+ */
+export function crossSiteRequest(req: Request): NextResponse | null {
+  const origin = req.headers.get("origin");
+  if (!origin) return null;
+  const host =
+    req.headers.get("x-forwarded-host")?.split(",")[0]?.trim() ||
+    req.headers.get("host");
+  try {
+    if (host && new URL(origin).host === host) return null;
+  } catch {
+    // fall through
+  }
+  return forbidden("Cross-site request blocked");
 }
 
 /** Parses JSON bodies without throwing. */

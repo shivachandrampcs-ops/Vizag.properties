@@ -4,6 +4,7 @@ import { builders } from "@/db/schema";
 import { and, eq, ne } from "drizzle-orm";
 import { sellerProfileSchema } from "@/lib/validations";
 import { requireSeller, readJson } from "@/lib/api-guards";
+import { normalizeIndianMobile } from "@/lib/phone";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,15 @@ export const dynamic = "force-dynamic";
  *
  * Only whitelisted fields are written — account type, verification status and
  * active flag can never be changed from here (admin only).
+ *
+ * Mobile number / email rules (accounts can log in with either):
+ *  - An unchanged phone is saved exactly as it is, and the login mobile stays
+ *    as it is (older accounts may have a landline, or a number shared with
+ *    another account, and then keep logging in by email).
+ *  - A changed phone must be a valid Indian mobile number not used by another
+ *    account; it is stored normalised and becomes the login mobile.
+ *  - Email is optional, but an account must always keep at least one way to
+ *    log in (a login mobile or an email).
  */
 export async function PUT(req: NextRequest) {
   try {
@@ -42,18 +52,73 @@ export async function PUT(req: NextRequest) {
     }
 
     const data = parsed.data;
-    const email = data.email.toLowerCase().trim();
+    const email = data.email?.trim() ? data.email.toLowerCase().trim() : null;
 
-    const [clash] = await db
-      .select({ id: builders.id })
+    const [current] = await db
+      .select({
+        phone: builders.phone,
+        mobileE164: builders.mobileE164,
+      })
       .from(builders)
-      .where(and(eq(builders.email, email), ne(builders.id, guard.session.id)))
+      .where(eq(builders.id, guard.session.id))
       .limit(1);
-
-    if (clash) {
+    if (!current) {
       return NextResponse.json(
-        { success: false, error: "That email is already used by another account" },
-        { status: 409 }
+        { success: false, error: "Account not found" },
+        { status: 404 }
+      );
+    }
+
+    // ── mobile number ────────────────────────────────────────
+    const phoneInput = data.phone.trim();
+    let phone = current.phone;
+    let mobileE164: string | null = current.mobileE164;
+
+    if (phoneInput !== current.phone.trim()) {
+      const mobile = normalizeIndianMobile(phoneInput);
+      if (!mobile) {
+        return NextResponse.json(
+          { success: false, error: "Enter a valid 10-digit Indian mobile number" },
+          { status: 400 }
+        );
+      }
+      const [mobileClash] = await db
+        .select({ id: builders.id })
+        .from(builders)
+        .where(and(eq(builders.mobileE164, mobile), ne(builders.id, guard.session.id)))
+        .limit(1);
+      if (mobileClash) {
+        return NextResponse.json(
+          { success: false, error: "That mobile number is already used by another account" },
+          { status: 409 }
+        );
+      }
+      phone = mobile;
+      mobileE164 = mobile;
+    }
+
+    // ── email ────────────────────────────────────────────────
+    if (email) {
+      const [clash] = await db
+        .select({ id: builders.id })
+        .from(builders)
+        .where(and(eq(builders.email, email), ne(builders.id, guard.session.id)))
+        .limit(1);
+
+      if (clash) {
+        return NextResponse.json(
+          { success: false, error: "That email is already used by another account" },
+          { status: 409 }
+        );
+      }
+    } else if (!mobileE164) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "Your account has no login mobile number, so your email is needed to log in. Please keep an email address.",
+        },
+        { status: 400 }
       );
     }
 
@@ -62,7 +127,8 @@ export async function PUT(req: NextRequest) {
       .set({
         name: data.name.trim(),
         email,
-        phone: data.phone.trim(),
+        phone,
+        mobileE164,
         companyName: data.companyName?.trim() || null,
         whatsappNumber: data.whatsappNumber?.trim() || null,
         locality: data.locality?.trim() || null,

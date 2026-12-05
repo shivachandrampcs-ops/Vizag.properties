@@ -13,6 +13,9 @@ export default function robots(): MetadataRoute.Robots {
           "/login",
           "/login/",
           "/register",
+          // Token-bearing / account-sensitive pages (also `noindex` on-page).
+          "/forgot-password",
+          "/reset-password",
         ],
       },
     ],

@@ -45,7 +45,7 @@ export default async function AdminUsersPage({
     if (type && a.publisherType !== type) return false;
     if (
       q &&
-      !`${a.name} ${a.email} ${a.companyName ?? ""} ${a.phone}`
+      !`${a.name} ${a.email ?? ""} ${a.companyName ?? ""} ${a.phone}`
         .toLowerCase()
         .includes(q)
     ) {
@@ -158,7 +158,7 @@ export default async function AdminUsersPage({
                     </div>
                   )}
                   <div className="text-xs text-slate-500 truncate">
-                    {a.email}
+                    {a.email ?? "No email (mobile login)"}
                   </div>
                   <div className="text-xs text-slate-500">{a.phone}</div>
                   {a.whatsappNumber && (

@@ -33,11 +33,12 @@ export async function notify(
   event: NotificationEvent,
   payload: NotificationPayload = {}
 ): Promise<void> {
-  // Keep the payload free of secrets/PII-heavy fields in logs.
+  // Logs never contain personal data: only whether a recipient is known.
   console.info(
     `[notify:${event}]`,
     JSON.stringify({
-      to: payload.to?.email ?? payload.to?.phone ?? null,
+      hasEmail: Boolean(payload.to?.email),
+      hasPhone: Boolean(payload.to?.phone),
       subject: payload.subject ?? null,
       data: payload.data ?? null,
     })

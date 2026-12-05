@@ -3,7 +3,7 @@ export type SellerSummary = {
   id: number;
   name: string;
   slug: string;
-  email: string;
+  email: string | null;
   phone: string;
   whatsappNumber?: string | null;
   companyName?: string | null;

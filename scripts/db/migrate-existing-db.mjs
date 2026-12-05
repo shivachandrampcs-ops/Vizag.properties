@@ -35,14 +35,19 @@
  *       Executes the plan (journal bookkeeping + pending migrations) and then
  *       verifies the resulting schema.
  *
- *   npm run db:migrate:existing            # dry run
- *   npm run db:migrate:existing -- --apply # apply
+ *   npm run db:migrate:existing:dry   # dry run (no writes)
+ *   npm run db:migrate:existing       # apply
  *
- * Build-time use: `npm run build` runs this with --apply, so a deployment
- * migrates whatever database DATABASE_URL points at before Next.js is built.
- * If DATABASE_URL is unset the script logs a warning and exits 0 (local builds
- * without a database keep working); if it is set but unreachable the build
- * fails loudly instead of shipping a broken deployment.
+ * Build-time use: `npm run build` runs scripts/db/check-migrations.mjs, which
+ * calls this script in DRY-RUN mode only and fails the build if migrations are
+ * pending. The build NEVER migrates a database - applying migrations is a
+ * deliberate deploy step, run after a backup. If DATABASE_URL is unset the
+ * build skips the check (local builds without a database keep working); if it
+ * is set but unreachable the build fails loudly instead of shipping a broken
+ * deployment.
+ *
+ * This script also refuses to run with --apply inside a build (see the safety
+ * rail below), so a build can never mutate a database again.
  *
  * Exit codes: 0 = schema up to date / repaired, 1 = error (nothing half-applied:
  * each migration runs inside a transaction when the server supports it).
@@ -61,6 +66,32 @@ const DRIZZLE_DIR = path.join(ROOT, "drizzle");
 const JOURNAL_PATH = path.join(DRIZZLE_DIR, "meta", "_journal.json");
 
 const APPLY = process.argv.includes("--apply");
+
+// ---------------------------------------------------------------------------
+// Safety rail: never write to a database during a build.
+//
+// `npm run build` used to invoke this script with --apply, which meant any
+// branch/preview build could migrate whatever DATABASE_URL it was given
+// (including production). The build now uses scripts/db/check-migrations.mjs
+// (read-only). This rail guarantees that even if someone re-adds --apply to a
+// build pipeline, it cannot run under a build environment by accident.
+//
+// Override only for an intentional, backed-up migration:
+//     MIGRATIONS_ALLOW_IN_BUILD=true npm run db:migrate:existing
+// ---------------------------------------------------------------------------
+if (APPLY) {
+  const inBuild =
+    process.env.NEXT_PHASE === "phase-production-build" ||
+    process.env.npm_lifecycle_event === "build";
+  if (inBuild && process.env.MIGRATIONS_ALLOW_IN_BUILD !== "true") {
+    console.error(
+      "Refusing to apply migrations during a build. Migrations must be an " +
+        "explicit deploy step (npm run db:migrate:existing) after a backup.\n" +
+        "Override with MIGRATIONS_ALLOW_IN_BUILD=true only if you are sure."
+    );
+    process.exit(1);
+  }
+}
 
 /** Tables created by the baseline migration 0000_spicy_violations. */
 const BASELINE_TABLES = ["admins", "builders", "leads", "properties", "property_images"];

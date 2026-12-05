@@ -179,7 +179,7 @@ export default async function AdminApprovalsPage({
                     </div>
                     <div>
                       <dt className="text-slate-500 inline">Email: </dt>
-                      <dd className="inline text-slate-800">{p.seller.email}</dd>
+                      <dd className="inline text-slate-800">{p.seller.email ?? "—"}</dd>
                     </div>
                     <div>
                       <dt className="text-slate-500 inline">Phone: </dt>

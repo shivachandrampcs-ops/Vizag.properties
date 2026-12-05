@@ -3,6 +3,7 @@ import {
   sellerNavItems,
 } from "@/components/dashboard-shell";
 import { SellerProfileForm } from "@/components/seller-profile-form";
+import { ChangePasswordForm } from "@/components/change-password-form";
 import { requireSellerPage } from "@/lib/page-guards";
 import { PUBLISHER_DASHBOARD_TITLE } from "@/lib/publishers";
 import { BadgeCheck } from "lucide-react";
@@ -69,6 +70,10 @@ export default async function SellerProfilePage() {
         publisherType={accountType}
         isVerified={Boolean(account.isVerified)}
       />
+
+      <div className="mt-6">
+        <ChangePasswordForm />
+      </div>
     </DashboardShell>
   );
 }

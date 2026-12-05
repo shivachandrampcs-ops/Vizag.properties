@@ -80,15 +80,24 @@ npm install
 cp .env.example .env
 nano .env  # Fill in DATABASE_URL, AUTH_SECRET and the CLOUDINARY_* values
 
-# Build the application
-npm run build
+# Apply database schema FIRST (additive migration - no data is dropped)
+# ALWAYS take a backup before migrating an existing production database:
+pg_dump -U postgres_app app_db > backup_$(date +%Y%m%d_%H%M).sql
+npm run db:migrate:existing:dry   # review the plan (read-only)
+npm run db:migrate:existing       # apply
 
-# Apply database schema (additive migration - no data is dropped)
-npm run db:migrate
+# Build the application (NEVER touches the database)
+npm run build
 
 # The app auto-seeds on first /api/health hit
 ```
 
+> **Deploy safety:** `npm run build` never modifies the database. It runs a
+> read-only check (`scripts/db/check-migrations.mjs`) that fails the build when
+> migrations are pending, so a preview/branch build pointed at production can
+> never migrate it. Migrations are applied only by `npm run db:migrate:existing`,
+> which is also blocked from running inside a build.
+>
 > **Migration note:** `npm run db:migrate` applies the SQL files in `drizzle/`
 > (including `0001_self_service_listing.sql`, which ADDs the new moderation and
 > account-type columns and back-fills existing rows as approved builders).
@@ -283,8 +292,11 @@ pm2 restart vizag-properties
 cd /var/www/vizag-properties
 git pull  # or upload new files
 npm install
-npm run build
-npm run db:migrate  # if schema changed
+# Migrations are a deliberate step, never part of the build.
+pg_dump -U postgres_app app_db > backup_$(date +%Y%m%d_%H%M).sql
+npm run db:migrate:existing:dry      # what would change (read-only)
+npm run db:migrate:existing          # apply, if anything is pending
+npm run build                        # builds do NOT migrate
 pm2 restart vizag-properties
 
 # Backup database

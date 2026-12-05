@@ -8,6 +8,7 @@ import {
   boolean,
   pgEnum,
   index,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { relations, sql } from "drizzle-orm";
 
@@ -22,6 +23,8 @@ export const propertyTypeEnum = pgEnum("property_type", [
   "independent_house",
   "commercial",
   "penthouse",
+  /** Commercial plot / land, measured in square yards (added in 0003). */
+  "commercial_land",
 ]);
 
 export const propertyStatusEnum = pgEnum("property_status", [
@@ -108,9 +111,26 @@ export const builders = pgTable(
     id: serial("id").primaryKey(),
     name: varchar("name", { length: 200 }).notNull(),
     slug: varchar("slug", { length: 200 }).notNull().unique(),
-    email: varchar("email", { length: 200 }).notNull().unique(),
+    /**
+     * Optional since 0003: accounts can be registered with a mobile number
+     * only. Still unique when present (Postgres allows many NULLs).
+     */
+    email: varchar("email", { length: 200 }).unique(),
+    /** Contact phone shown to buyers (free text for older accounts). */
     phone: varchar("phone", { length: 20 }).notNull(),
+    /**
+     * Normalised Indian mobile number used to log in, e.g. "+919876543210".
+     * NULL for older accounts whose phone could not be normalised or is shared
+     * with another account; those accounts keep logging in with their email.
+     */
+    mobileE164: varchar("mobile_e164", { length: 13 }).unique(),
     passwordHash: text("password_hash").notNull(),
+    /**
+     * Incremented on password change / reset. Session tokens carry the version
+     * they were issued with; older tokens are rejected (sign-out everywhere).
+     * Tokens issued before this column existed count as version 0.
+     */
+    sessionVersion: integer("session_version").default(0).notNull(),
 
     /** builder | owner | agent — see publisherTypeEnum */
     publisherType: publisherTypeEnum("publisher_type")
@@ -310,6 +330,49 @@ export const leads = pgTable(
 );
 
 // ────────────────────────────────────────────────────────────
+// PASSWORD RESET TOKENS  (seller accounts only)
+// ────────────────────────────────────────────────────────────
+
+/**
+ * Single-use password reset tokens. Only a SHA-256 hash of the token is stored;
+ * the token itself exists only in the emailed link.
+ */
+export const passwordResetTokens = pgTable(
+  "password_reset_tokens",
+  {
+    id: serial("id").primaryKey(),
+    builderId: integer("builder_id")
+      .references(() => builders.id, { onDelete: "cascade" })
+      .notNull(),
+    tokenHash: varchar("token_hash", { length: 64 }).notNull(),
+    expiresAt: timestamp("expires_at").notNull(),
+    usedAt: timestamp("used_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => ({
+    tokenHashIdx: uniqueIndex("password_reset_tokens_token_hash_idx").on(
+      t.tokenHash
+    ),
+    builderIdx: index("password_reset_tokens_builder_idx").on(t.builderId),
+  })
+);
+
+// ────────────────────────────────────────────────────────────
+// AUTH RATE LIMITS
+// ────────────────────────────────────────────────────────────
+
+/**
+ * Fixed-window counters for login / registration / password-reset attempts.
+ * Stored in Postgres so the limit holds across serverless instances. Keys are
+ * HMAC hashes - no raw IP addresses, emails or phone numbers are stored.
+ */
+export const authRateLimits = pgTable("auth_rate_limits", {
+  key: varchar("key", { length: 100 }).primaryKey(),
+  count: integer("count").default(0).notNull(),
+  resetAt: timestamp("reset_at").notNull(),
+});
+
+// ────────────────────────────────────────────────────────────
 // RELATIONS
 // ────────────────────────────────────────────────────────────
 
@@ -365,3 +428,4 @@ export type ModerationStatus = (typeof moderationStatusEnum.enumValues)[number];
 export type ContactPreference =
   (typeof contactPreferenceEnum.enumValues)[number];
 export type AreaUnit = (typeof areaUnitEnum.enumValues)[number];
+export type PropertyType = (typeof propertyTypeEnum.enumValues)[number];
