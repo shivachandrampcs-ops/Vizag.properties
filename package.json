@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/db/migrate-existing-db.mjs --apply && next build",
+    "build": "node scripts/db/check-migrations.mjs && next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
@@ -11,7 +11,8 @@
     "set-credentials": "node scripts/set-credentials.js",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:migrate:existing": "node scripts/db/migrate-existing-db.mjs",
+    "db:migrate:existing": "node scripts/db/migrate-existing-db.mjs --apply",
+    "db:migrate:existing:dry": "node scripts/db/migrate-existing-db.mjs",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio"
   },

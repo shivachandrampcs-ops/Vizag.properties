@@ -2,7 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { registrationSchema } from "@/lib/validations";
 import { registerSeller, setSessionCookie } from "@/lib/auth";
 import { notify } from "@/lib/notifications";
-import { rateLimit } from "@/lib/rate-limit";
+import {
+  authRateLimit,
+  clientIp,
+  tooManyAttemptsMessage,
+} from "@/lib/auth-rate-limit";
+import { crossSiteRequest } from "@/lib/api-guards";
 
 /**
  * Self-service registration for Builders, Property Owners and Agents.
@@ -11,19 +16,14 @@ import { rateLimit } from "@/lib/rate-limit";
  */
 export async function POST(req: NextRequest) {
   try {
-    const ip =
-      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      req.headers.get("x-real-ip") ||
-      "unknown";
+    const blocked = crossSiteRequest(req);
+    if (blocked) return blocked;
 
-    // Basic abuse protection for the public endpoint.
-    const limit = rateLimit(`register:${ip}`, 10, 60 * 60 * 1000);
+    // Basic abuse protection for the public endpoint (shared across instances).
+    const limit = await authRateLimit("register-ip", clientIp(req.headers), 10, 60 * 60);
     if (!limit.ok) {
       return NextResponse.json(
-        {
-          success: false,
-          error: `Too many registration attempts. Try again in ${limit.retryAfterSeconds}s.`,
-        },
+        { success: false, error: tooManyAttemptsMessage(limit.retryAfterSeconds) },
         { status: 429 }
       );
     }
@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
     const result = await registerSeller({
       name: data.fullName,
       companyName: data.companyName || null,
-      email: data.email,
+      email: data.email || null,
       phone: data.mobile,
       whatsappNumber: data.whatsapp || null,
       password: data.password,
@@ -75,20 +75,19 @@ export async function POST(req: NextRequest) {
     await setSessionCookie(result.user);
 
     void notify("registration", {
-      to: { email: result.user.email, name: result.user.name },
+      to: { email: result.user.email, phone: result.user.phone, name: result.user.name },
       data: { publisherType: result.user.publisherType },
     });
 
     return NextResponse.json({ success: true, user: result.user });
   } catch (err) {
-    console.error("Registration error:", err);
+    // Log the error message only (never the request body with the password)
+    // and do not send internal database errors to the browser.
+    console.error("Registration error:", err instanceof Error ? err.message : "unknown error");
     return NextResponse.json(
       {
         success: false,
-        error:
-          err instanceof Error
-            ? err.message
-            : "Could not create your account. Please try again.",
+        error: "Could not create your account. Please try again.",
       },
       { status: 500 }
     );

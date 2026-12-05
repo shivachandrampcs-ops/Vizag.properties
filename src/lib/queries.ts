@@ -21,7 +21,8 @@ export type SellerSummary = {
   id: number;
   name: string;
   slug: string;
-  email: string;
+  /** Null for accounts registered with a mobile number only. */
+  email: string | null;
   phone: string;
   whatsappNumber: string | null;
   companyName: string | null;

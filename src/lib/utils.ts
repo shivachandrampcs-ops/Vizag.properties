@@ -27,9 +27,17 @@ export function formatPriceFull(price: number): string {
 
 export type AreaUnit = "sqft" | "sqyd";
 
-/** Plots are measured in square yards; every other type in square feet. */
+/** Property types whose area is quoted in square yards (land). */
+export const SQYD_PROPERTY_TYPES: readonly string[] = ["plot", "commercial_land"];
+
+/**
+ * Area unit by property type (approved rules):
+ *   Plot / open plot, commercial land          -> square yards
+ *   Flat / apartment, penthouse, villa,
+ *   independent house, commercial building     -> square feet
+ */
 export function areaUnitForType(propertyType: string): AreaUnit {
-  return propertyType === "plot" ? "sqyd" : "sqft";
+  return SQYD_PROPERTY_TYPES.includes(propertyType) ? "sqyd" : "sqft";
 }
 
 /** Short unit label. "sqft" is kept exactly as before (SEO-visible text). */
@@ -44,6 +52,24 @@ export function areaUnitSingular(unit: AreaUnit | null | undefined): string {
 
 export function formatArea(area: number, unit: AreaUnit | null = "sqft"): string {
   return `${area.toLocaleString("en-IN")} ${areaUnitLabel(unit)}`;
+}
+
+/**
+ * Display-only square-yard equivalent for LAND listings (plots, commercial
+ * land) that were saved in sqft before area units existed: 9 sqft = 1 sq yd.
+ * The stored value is never changed and is always shown as well; this only
+ * adds e.g. "≈ 200 sq yards" next to "1,800 sqft". Returns null otherwise.
+ */
+export function landSqydEquivalent(
+  area: number,
+  unit: AreaUnit | null | undefined,
+  propertyType: string
+): string | null {
+  if (unit === "sqyd" || !SQYD_PROPERTY_TYPES.includes(propertyType) || !(area > 0)) {
+    return null;
+  }
+  const yards = Math.round((area / 9) * 10) / 10;
+  return `≈ ${yards.toLocaleString("en-IN")} sq yards`;
 }
 
 export function titleCase(str: string): string {
@@ -61,6 +87,7 @@ export function propertyTypeLabel(type: string): string {
     independent_house: "Independent House",
     commercial: "Commercial",
     penthouse: "Penthouse",
+    commercial_land: "Commercial Land",
   };
   return map[type] ?? titleCase(type);
 }
@@ -91,11 +118,34 @@ export function furnishingLabel(f: string | null | undefined): string {
  */
 export const VIZAG_LOCATIONS = VIZAG_LOCALITIES;
 
+/**
+ * Canonical origin for this deployment.
+ *
+ * Driven by NEXT_PUBLIC_SITE_URL so previews/staging never emit production
+ * canonicals (which would create duplicate-content signals). Falls back to the
+ * production domain. Trailing slashes are stripped; an invalid value is
+ * ignored rather than crashing the build.
+ *
+ * Note: NEXT_PUBLIC_* is inlined at build time, so this is only suitable for
+ * values that do not need to change per request.
+ */
+function resolveSiteUrl(): string {
+  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (raw) {
+    try {
+      return new URL(raw).origin;
+    } catch {
+      // ignore malformed value and use the production domain
+    }
+  }
+  return "https://vizag.properties";
+}
+
 export const SITE_CONFIG = {
   name: "Vizag Properties",
   shortName: "VizagProps",
   domain: "vizag.properties",
-  url: "https://vizag.properties",
+  url: resolveSiteUrl(),
   description:
     "Discover verified apartments, villas, plots and commercial properties in Visakhapatnam (Vizag). Free property consultation with trusted local builders.",
   phone: "+91 7702434892",

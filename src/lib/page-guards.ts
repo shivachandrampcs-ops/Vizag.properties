@@ -1,7 +1,12 @@
 import { redirect } from "next/navigation";
-import { getSession, getSellerSession, getCurrentAccount } from "./auth";
+import {
+  getSession,
+  getSellerSession,
+  getCurrentAccount,
+  isSellerSessionCurrent,
+} from "./auth";
 import { db } from "@/db";
-import { admins } from "@/db/schema";
+import { admins, builders } from "@/db/schema";
 import { eq } from "drizzle-orm";
 
 /**
@@ -20,8 +25,14 @@ export async function requireSellerPage(): Promise<SellerPageContext> {
   const session = await getSellerSession();
   if (!session) redirect("/login?next=/dashboard/seller");
 
-  const account = await getCurrentAccount();
-  if (!account) redirect("/login?error=inactive");
+  const [account] = await db
+    .select()
+    .from(builders)
+    .where(eq(builders.id, session.id))
+    .limit(1);
+  if (!account || !account.isActive) redirect("/login?error=inactive");
+  // Signed out by a password change / reset on another device.
+  if (!isSellerSessionCurrent(session, account)) redirect("/login?error=session");
 
   return { session, account };
 }

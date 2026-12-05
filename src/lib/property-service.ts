@@ -67,8 +67,8 @@ function toNumber(value?: number | null): number | null {
 }
 
 /**
- * The area unit comes from the property type (plots: sq yards, everything
- * else: sqft) and is decided here, never by the client.
+ * The area unit comes from the property type (plots and commercial land:
+ * sq yards, everything else: sqft) and is decided here, never by the client.
  *
  * Existing rows are never converted. If an edit would change a listing's
  * unit (e.g. an old plot saved in sqft) while keeping the old number, the

@@ -31,6 +31,7 @@ import {
   formatPrice,
   formatPriceFull,
   formatArea,
+  landSqydEquivalent,
   areaUnitLabel,
   areaUnitSingular,
   propertyTypeLabel,
@@ -337,6 +338,11 @@ export default async function PropertyDetailsPage({
                     <div className="text-xs text-slate-500">
                       {property.areaUnit === "sqyd" ? "Sq Yards Area" : "Sqft Area"}
                     </div>
+                    {landSqydEquivalent(property.area, property.areaUnit, property.propertyType) && (
+                      <div className="mt-0.5 text-xs font-medium text-slate-600">
+                        {landSqydEquivalent(property.area, property.areaUnit, property.propertyType)}
+                      </div>
+                    )}
                   </div>
                   {property.balconies !== null && property.balconies > 0 && (
                     <div className="text-center p-4 rounded-xl bg-slate-50">
@@ -390,7 +396,12 @@ export default async function PropertyDetailsPage({
                   )}
                   <DetailRow
                     label={property.areaUnit === "sqyd" ? "Plot Area" : "Carpet Area"}
-                    value={formatArea(property.area, property.areaUnit)}
+                    value={
+                      formatArea(property.area, property.areaUnit) +
+                      (landSqydEquivalent(property.area, property.areaUnit, property.propertyType)
+                        ? ` (${landSqydEquivalent(property.area, property.areaUnit, property.propertyType)})`
+                        : "")
+                    }
                   />
                   {property.floor && (
                     <DetailRow

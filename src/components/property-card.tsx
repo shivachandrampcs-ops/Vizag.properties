@@ -4,6 +4,7 @@ import { Bed, Bath, Square, MapPin, Sparkles, Building2 } from "lucide-react";
 import {
   formatPrice,
   formatArea,
+  landSqydEquivalent,
   areaUnitSingular,
   propertyTypeLabel,
   statusLabel,
@@ -104,6 +105,11 @@ export function PropertyCard({
           <div className="flex items-center gap-1.5">
             <Square className="h-4 w-4 text-brand-600" />
             <span className="font-medium">{formatArea(property.area, property.areaUnit)}</span>
+            {landSqydEquivalent(property.area, property.areaUnit, property.propertyType) && (
+              <span className="text-xs text-slate-500">
+                ({landSqydEquivalent(property.area, property.areaUnit, property.propertyType)})
+              </span>
+            )}
           </div>
         </div>
 
