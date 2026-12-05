@@ -54,6 +54,24 @@ export function formatArea(area: number, unit: AreaUnit | null = "sqft"): string
   return `${area.toLocaleString("en-IN")} ${areaUnitLabel(unit)}`;
 }
 
+/**
+ * Display-only square-yard equivalent for LAND listings (plots, commercial
+ * land) that were saved in sqft before area units existed: 9 sqft = 1 sq yd.
+ * The stored value is never changed and is always shown as well; this only
+ * adds e.g. "≈ 200 sq yards" next to "1,800 sqft". Returns null otherwise.
+ */
+export function landSqydEquivalent(
+  area: number,
+  unit: AreaUnit | null | undefined,
+  propertyType: string
+): string | null {
+  if (unit === "sqyd" || !SQYD_PROPERTY_TYPES.includes(propertyType) || !(area > 0)) {
+    return null;
+  }
+  const yards = Math.round((area / 9) * 10) / 10;
+  return `≈ ${yards.toLocaleString("en-IN")} sq yards`;
+}
+
 export function titleCase(str: string): string {
   return str
     .split(/[\s_-]+/)

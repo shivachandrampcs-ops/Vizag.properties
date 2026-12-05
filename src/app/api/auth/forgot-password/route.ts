@@ -7,6 +7,7 @@ import {
   tooManyAttemptsMessage,
 } from "@/lib/auth-rate-limit";
 import { crossSiteRequest } from "@/lib/api-guards";
+import { emailConfigured } from "@/lib/email";
 
 /**
  * POST /api/auth/forgot-password  { email }
@@ -18,10 +19,24 @@ import { crossSiteRequest } from "@/lib/api-guards";
 const NEUTRAL_MESSAGE =
   "If an account is registered with this email, we have sent a password reset link. It expires in 30 minutes.";
 
+/** Shown while no email provider is configured - never claim an email was sent. */
+const RESET_UNAVAILABLE_MESSAGE =
+  "Password reset by email is not available yet. Please contact the Vizag Properties team by phone or WhatsApp and we will help you regain access.";
+
 export async function POST(req: NextRequest) {
   try {
     const blocked = crossSiteRequest(req);
     if (blocked) return blocked;
+
+    // Without an email provider no link can be delivered: refuse clearly
+    // (same answer for every address, so nothing about accounts is revealed)
+    // and create no token.
+    if (!emailConfigured()) {
+      return NextResponse.json(
+        { success: false, unavailable: true, error: RESET_UNAVAILABLE_MESSAGE },
+        { status: 503 }
+      );
+    }
 
     const ipLimit = await authRateLimit("forgot-ip", clientIp(req.headers), 10, 60 * 60);
     if (!ipLimit.ok) {

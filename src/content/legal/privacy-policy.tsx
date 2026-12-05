@@ -61,6 +61,16 @@ const sections: LegalSection[] = [
           information you choose to show to buyers.
         </p>
         <p>
+          <strong>When you sign in or reset your password</strong>: to protect
+          accounts we count recent login, registration and password-reset
+          attempts. These counters are stored against a one-way (non-reversible)
+          code derived from your IP address, mobile number or email address -
+          not the values themselves - and are cleared automatically about a day
+          after the counting period ends. If you ask for a password reset, we
+          store a one-way code of the reset link (not the link itself), when it
+          expires (30 minutes) and when it was used.
+        </p>
+        <p>
           <strong>Automatically</strong>: your IP address and basic request
           information (used for security, abuse prevention and rate limiting),
           a login session cookie for signed-in users, and website usage
@@ -87,6 +97,11 @@ const sections: LegalSection[] = [
           <li>
             To create and manage seller accounts, review listings before they
             are published and display approved listings.
+          </li>
+          <li>
+            To let you log in with your mobile number or email address and, if
+            you registered an email address, to send you a password reset link
+            when you ask for one.
           </li>
           <li>
             To keep the platform secure, prevent spam and fraud, and enforce our{" "}
@@ -193,9 +208,11 @@ const sections: LegalSection[] = [
           <li>nominate another person to exercise your rights in the event of your death or incapacity.</li>
         </ul>
         <p>
-          Sellers can update most of their account and listing details from
-          their dashboard. For anything else, contact us using the details
-          below. We may need to verify your identity before acting on a request.
+          Sellers can update most of their account and listing details, and
+          change their password, from their dashboard. To close your account or
+          ask us to erase your data, contact us using the details below.{" "}
+          <Placeholder>Describe the account closure / erasure procedure and what is kept afterwards (e.g. records required by law)</Placeholder>{" "}
+          We may need to verify your identity before acting on a request.
         </p>
         <p>
           If you are not satisfied with our response, you may be able to

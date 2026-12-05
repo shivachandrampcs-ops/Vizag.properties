@@ -73,9 +73,27 @@ const sections: LegalSection[] = [
           to date.
         </li>
         <li>
+          Seller accounts are registered with a mobile number, which must be
+          your own and is used to log in; adding an email address is optional.
+          Each mobile number and email address can be used for only one
+          account.
+        </li>
+        <li>
           You are responsible for keeping your login details confidential and
           for all activity under your account. Tell us promptly if you suspect
           unauthorised use.
+        </li>
+        <li>
+          If you forget your password, you can reset it by email only if your
+          account has a registered email address. Otherwise contact us from
+          your registered mobile number; we may ask you to verify your identity
+          before restoring access.{" "}
+          <Placeholder>Describe the identity checks used for account recovery</Placeholder>{" "}
+          We will never ask for your password.
+        </li>
+        <li>
+          You can ask us to close your account at any time.{" "}
+          <Placeholder>Describe how to request closure and what happens to live listings and enquiries</Placeholder>
         </li>
         <li>
           We may suspend or close accounts that breach these terms or that we

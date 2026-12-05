@@ -38,6 +38,10 @@ export async function requestPasswordReset(email: string): Promise<void> {
 
   const token = generateResetToken();
   await db.transaction(async (tx) => {
+    // Serialise concurrent requests for the same account (row lock), so the
+    // cancel step below always sees links created by an earlier request and
+    // at most one link is ever live.
+    await tx.execute(sql`SELECT id FROM builders WHERE id = ${account.id} FOR UPDATE`);
     // Cancel any earlier unused links for this account.
     await tx
       .update(passwordResetTokens)

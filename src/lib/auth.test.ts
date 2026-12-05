@@ -314,3 +314,54 @@ describe("area units by property type", () => {
     expect(propertySchema.shape.propertyType.safeParse("commercial_land").success).toBe(true);
   });
 });
+
+// ── Email provider gate ──────────────────────────────────────
+
+describe("email provider configuration", () => {
+  it("is only 'configured' when both RESEND_API_KEY and EMAIL_FROM are set", async () => {
+    const { emailConfigured } = await import("./email");
+    const saved = { key: process.env.RESEND_API_KEY, from: process.env.EMAIL_FROM };
+    try {
+      delete process.env.RESEND_API_KEY;
+      delete process.env.EMAIL_FROM;
+      expect(emailConfigured()).toBe(false);
+      process.env.RESEND_API_KEY = "test-key";
+      expect(emailConfigured()).toBe(false);
+      process.env.EMAIL_FROM = "Test <no-reply@example.com>";
+      expect(emailConfigured()).toBe(true);
+    } finally {
+      if (saved.key === undefined) delete process.env.RESEND_API_KEY; else process.env.RESEND_API_KEY = saved.key;
+      if (saved.from === undefined) delete process.env.EMAIL_FROM; else process.env.EMAIL_FROM = saved.from;
+    }
+  });
+
+  it("sendEmail does not send and reports not_configured without a provider", async () => {
+    const { sendEmail } = await import("./email");
+    const saved = process.env.RESEND_API_KEY;
+    delete process.env.RESEND_API_KEY;
+    try {
+      const r = await sendEmail({ to: "a@b.co", subject: "s", text: "t", html: "h" }, "test");
+      expect(r).toEqual({ delivered: false, reason: "not_configured" });
+    } finally {
+      if (saved !== undefined) process.env.RESEND_API_KEY = saved;
+    }
+  });
+});
+
+// ── Older land listings saved in sqft (display-only equivalent) ──
+
+describe("landSqydEquivalent", () => {
+  it("adds the sq-yard equivalent for plots / commercial land saved in sqft", async () => {
+    const { landSqydEquivalent } = await import("./utils");
+    expect(landSqydEquivalent(1800, "sqft", "plot")).toBe("≈ 200 sq yards");
+    expect(landSqydEquivalent(2700, "sqft", "commercial_land")).toBe("≈ 300 sq yards");
+    expect(landSqydEquivalent(1000, "sqft", "plot")).toBe("≈ 111.1 sq yards");
+  });
+  it("adds nothing for listings already in sq yards or for buildings", async () => {
+    const { landSqydEquivalent } = await import("./utils");
+    expect(landSqydEquivalent(200, "sqyd", "plot")).toBeNull();
+    for (const t of ["apartment", "villa", "independent_house", "commercial", "penthouse"]) {
+      expect(landSqydEquivalent(1200, "sqft", t)).toBeNull();
+    }
+  });
+});

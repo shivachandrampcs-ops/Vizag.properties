@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, KeyRound, Phone, MessageCircle } from "lucide-react";
+import { AlertTriangle, ArrowLeft, KeyRound, Phone, MessageCircle } from "lucide-react";
 import { ForgotPasswordForm } from "@/components/forgot-password-form";
 import { SITE_CONFIG } from "@/lib/utils";
+import { emailConfigured } from "@/lib/email";
+
+// Decided per request: shows the form only when an email provider is set up.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Forgot Password | Vizag Properties",
@@ -11,6 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default function ForgotPasswordPage() {
+  const canSendEmail = emailConfigured();
   return (
     <div className="min-h-[calc(100vh-200px)] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-slate-50">
       <div className="w-full max-w-md">
@@ -29,26 +34,49 @@ export default function ForgotPasswordPage() {
             <h1 className="mt-4 text-2xl font-bold text-slate-900">
               Forgot your password?
             </h1>
-            <p className="mt-1 text-sm text-slate-600">
-              Enter the email address on your account and we&apos;ll send you a
-              link to choose a new password.
-            </p>
+            {canSendEmail && (
+              <p className="mt-1 text-sm text-slate-600">
+                Enter the email address on your account and we&apos;ll send you a
+                link to choose a new password.
+              </p>
+            )}
           </div>
           <div className="mt-6">
-            <ForgotPasswordForm />
+            {canSendEmail ? (
+              <ForgotPasswordForm />
+            ) : (
+              <div
+                role="status"
+                className="rounded-lg bg-amber-50 border border-amber-200 p-4 flex items-start gap-2"
+              >
+                <AlertTriangle className="h-5 w-5 text-amber-600 mt-0.5 flex-shrink-0" />
+                <div className="text-sm text-amber-900">
+                  <p className="font-semibold">
+                    Password reset by email is not available yet
+                  </p>
+                  <p className="mt-1">
+                    Please call or WhatsApp the Vizag Properties team from your
+                    registered mobile number and we&apos;ll help you regain
+                    access to your account. We will never ask for your password.
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
         <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-700">
           <p className="font-semibold text-slate-900">
-            No email address on your account?
+            {canSendEmail ? "No email address on your account?" : "Contact us"}
           </p>
-          <p className="mt-1">
-            Password reset by email only works for accounts with a registered
-            email. If you signed up with your mobile number only, contact our
-            team from your registered mobile number and we&apos;ll help you
-            recover your account. We will never ask for your password.
-          </p>
+          {canSendEmail && (
+            <p className="mt-1">
+              Password reset by email only works for accounts with a registered
+              email. If you signed up with your mobile number only, contact our
+              team from your registered mobile number and we&apos;ll help you
+              recover your account. We will never ask for your password.
+            </p>
+          )}
           <div className="mt-3 flex flex-col sm:flex-row gap-2">
             <a
               href={`tel:${SITE_CONFIG.phoneRaw}`}
